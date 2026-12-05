@@ -20,6 +20,7 @@ Macro pessoal em AutoHotkey v2 para raids no Roblox. Ele aperta **E** em loop e 
 |-------|------|
 | F1  | Liga/desliga |
 | F2  | Mostra o que o OCR está lendo (calibração) |
+| F5  | Reajusta o tamanho do Roblox (também é feito ao abrir o macro) |
 | F3  | Grava/para a rota de uma fase (1-3) |
 | F4  | Durante a gravação: marca "esperar inimigos" |
 | F12 | Fecha o macro |

@@ -5,6 +5,7 @@
 ; ============================================================
 ;  Roblox Raid Macro (Curse City) — OCR
 ;  F1 = liga/desliga | F2 = debug do OCR | F12 = sair
+; F5 = reajusta o tamanho do Roblox
 ;  F3 = grava/para rota de uma fase | F4 = (gravando) marca "esperar inimigos"
 ;  Todas as regiões são FRAÇÕES da área da janela do Roblox
 ;  (funciona em janela ou tela cheia, em qualquer tamanho).
@@ -46,6 +47,10 @@ ESPERA_BAUS_S   := 15      ; tempo para abrir baús antes de "Tentar de novo"
 
 ; Fase do chefe: anda reto até o boss
 ANDAR_CHEFE_MS := 2800     ; 2-3 s até o boss
+; Tamanho do Roblox (ajustado ao abrir o macro e no F5)
+ROBLOX_W := 800, ROBLOX_H := 600   ; área interna (sem barra de título)
+ROBLOX_X := 0,   ROBLOX_Y := 0     ; posição na tela
+
 ; Rotas das fases 1-3 (gravadas com F3)
 R_TITULO := [0.38, 0.00, 0.24, 0.07]  ; "Raid - Fase X"
 R_DPS    := [0.00, 0.25, 0.16, 0.32]  ; "0 DPS" no canto esquerdo
@@ -60,6 +65,8 @@ fimRaidEm := 0
 andouChefe := false
 passosLado := 0
 rotasFeitas := Map()
+AjustarRoblox()
+
 gravando := false, gravInicio := 0, gravLinhas := [], gravFase := 0
 
 F1:: {
@@ -71,6 +78,8 @@ F1:: {
 F2:: MsgBox(
     "TOPO:`n" Ler(R_TOPO) "`n`nPROMPT:`n" Ler(R_PROMPT) "`n`nCENTRO:`n" Ler(R_CENTRO)
     "`n`nCARTA E:`n" Ler(R_CARTA_E) "`n`nCARTA D:`n" Ler(R_CARTA_D), "Debug OCR")
+
+F5:: AjustarRoblox(true)
 
 F12:: ExitApp
 
@@ -331,6 +340,23 @@ FaseAtual() {
     if RegExMatch(Ler(R_TITULO), "fase\s*([123])", &m)
         return Integer(m[1])
     return 0
+}
+
+; ==================== TAMANHO DO ROBLOX =====================
+AjustarRoblox(avisar := false) {
+    if !WinExist(JANELA) {
+        if avisar
+            Aviso("Roblox não encontrado")
+        return false
+    }
+    if WinGetMinMax(JANELA) != 0
+        WinRestore JANELA
+    ; calcula a borda + barra de título pra deixar a ÁREA INTERNA em ROBLOX_W x ROBLOX_H
+    WinGetPos , , &ow, &oh, JANELA
+    WinGetClientPos , , &cw, &ch, JANELA
+    WinMove ROBLOX_X, ROBLOX_Y, ROBLOX_W + (ow - cw), ROBLOX_H + (oh - ch), JANELA
+    Aviso("Roblox ajustado: " ROBLOX_W "x" ROBLOX_H)
+    return true
 }
 
 ; ======================== HELPERS ===========================
