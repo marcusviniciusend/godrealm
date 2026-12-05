@@ -1,4 +1,6 @@
-# roblox-raid-macro
+# GodRealm
+
+Macro de raid (Curse City) para Roblox, por **margod**.
 
 Macro pessoal em AutoHotkey v2 para raids no Roblox. Ele aperta **E** em loop e usa OCR (o OCR nativo do Windows) como trava de segurança:
 
@@ -7,10 +9,23 @@ Macro pessoal em AutoHotkey v2 para raids no Roblox. Ele aperta **E** em loop e 
 
 > O uso foi liberado pela administração do jogo. O macro só lê a tela e simula teclas, sem injetar nada no cliente.
 
+## Painel
+
+Ao abrir o `macro.ahk`, o Roblox é ajustado para 800x600 e o painel **GodRealm** abre colado à direita dele. O painel tem as abas:
+
+- **Main:** Start/Pause/Stop, sessão (raids, raids/hora, tempo, baús, compras barradas, fase, última carta) e log de atividade.
+- **Cartas:** prioridade com ↑ ↓ ✕ para reordenar, mais o campo para adicionar cartas.
+- **Rotas:** grava ou apaga a rota das fases 1 a 3, mais o tempo até o chefe.
+- **Config:** lado do baú comum, espera antes de "Tentar de novo" e intervalo do OCR.
+- **Diag:** o que o OCR está lendo em cada região.
+
+As configurações ficam em `config.ini`. O painel usa o WebView2, que já vem no Windows 10/11, com a biblioteca de [thqby/ahk2_lib](https://github.com/thqby/ahk2_lib) (MIT), já incluída em `lib/`. Se o painel falhar ao abrir, o macro continua funcionando pelas teclas.
+
 ## Requisitos
 
 - Windows 10/11
 - [AutoHotkey v2](https://www.autohotkey.com/)
+- **AutoHotkey 64-bit**
 - A biblioteca [Descolada/OCR](https://github.com/Descolada/OCR): baixe o `OCR.ahk` e coloque em `lib/OCR.ahk`
 - Roblox em **tela cheia 1920x1080**. Em outra resolução, ajuste as regiões.
 

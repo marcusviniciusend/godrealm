@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>GodRealm</title>
+<style>
+  :root{
+    --bg:#0b0b10; --panel:#13131b; --card:#1a1a25; --line:#262634;
+    --txt:#e9e9f2; --mut:#8a8aa0; --acc:#8b5cf6; --acc2:#a78bfa;
+    --ok:#22c55e; --bad:#ef4444; --warn:#f59e0b;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%;background:var(--bg);color:var(--txt);
+    font:13px/1.4 "Segoe UI",system-ui,sans-serif;overflow:hidden;user-select:none}
+  body{display:flex;flex-direction:column}
+  header{display:flex;align-items:center;gap:10px;padding:12px 14px 8px}
+  .logo{width:30px;height:30px;border-radius:8px;display:grid;place-items:center;
+    background:linear-gradient(135deg,var(--acc),#4c1d95);box-shadow:0 0 16px #8b5cf655}
+  .logo svg{width:18px;height:18px}
+  .brand b{font-size:16px;letter-spacing:.3px}
+  .brand small{display:block;color:var(--mut);font-size:11px;margin-top:-2px}
+  .pill{margin-left:auto;display:flex;align-items:center;gap:6px;padding:4px 10px;
+    border-radius:99px;background:var(--card);border:1px solid var(--line);font-size:11px;color:var(--mut)}
+  .dot{width:7px;height:7px;border-radius:50%;background:var(--mut)}
+  .on .dot{background:var(--ok);box-shadow:0 0 8px var(--ok)} .on{color:var(--ok)}
+  .rec .dot{background:var(--bad);box-shadow:0 0 8px var(--bad);animation:bl 1s infinite} .rec{color:var(--bad)}
+  .paused .dot{background:var(--warn)} .paused{color:var(--warn)}
+  @keyframes bl{50%{opacity:.3}}
+
+  .controls{display:grid;grid-template-columns:2fr 1fr 1fr;gap:8px;padding:0 14px}
+  button{font:inherit;color:var(--txt);background:var(--card);border:1px solid var(--line);
+    border-radius:9px;padding:8px 10px;cursor:pointer;transition:.15s}
+  button:hover{border-color:#3a3a4f;background:#20202d}
+  button.primary{background:var(--acc);border-color:var(--acc);font-weight:600}
+  button.primary:hover{background:var(--acc2)}
+  button.danger{color:#fca5a5}
+  button.sm{padding:4px 9px;font-size:12px;border-radius:7px}
+  button:disabled{opacity:.4;cursor:default}
+  .keys{display:flex;gap:10px;padding:6px 14px 10px;color:var(--mut);font-size:11px;flex-wrap:wrap}
+  kbd{font:10px Consolas,monospace;border:1px solid var(--line);border-radius:4px;padding:1px 4px;color:var(--txt);margin-right:3px}
+
+  nav{display:flex;gap:2px;margin:0 14px;padding:3px;background:var(--panel);border:1px solid var(--line);border-radius:10px}
+  nav button{flex:1;border:0;background:none;padding:6px 0;font-size:12px;color:var(--mut);border-radius:7px}
+  nav button.act{background:var(--card);color:var(--txt)}
+  main{flex:1;overflow:auto;padding:12px 14px 14px}
+  main::-webkit-scrollbar{width:6px} main::-webkit-scrollbar-thumb{background:var(--line);border-radius:3px}
+  .tab{display:none} .tab.act{display:block}
+
+  .sec{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:10px}
+  .sec h3{font-size:12px;font-weight:600;color:var(--mut);text-transform:uppercase;letter-spacing:.6px;
+    margin-bottom:10px;display:flex;align-items:center}
+  .sec h3 .r{margin-left:auto;text-transform:none;letter-spacing:0}
+  .grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+  .stat{background:var(--card);border-radius:9px;padding:8px 10px}
+  .stat b{display:block;font-size:20px;font-weight:600}
+  .stat span{color:var(--mut);font-size:11px}
+  .g b{color:var(--ok)} .p b{color:var(--acc2)} .w b{color:var(--warn)}
+  .row{display:flex;justify-content:space-between;padding:4px 0;color:var(--mut)}
+  .row b{color:var(--txt);font-weight:500}
+  .log{font:11.5px/1.55 Consolas,monospace;max-height:170px;overflow:auto}
+  .log div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .log .t{color:var(--mut);margin-right:8px}
+  .log .warn{color:var(--warn)} .log .err{color:#fca5a5} .log .good{color:#86efac}
+
+  .cards li{list-style:none;display:flex;align-items:center;gap:8px;background:var(--card);
+    border-radius:8px;padding:6px 8px;margin-bottom:5px}
+  .cards .n{width:20px;color:var(--mut);font-size:11px;text-align:center}
+  .cards .nm{flex:1;text-transform:capitalize}
+  .cards li:first-child .n{color:var(--acc2);font-weight:700}
+  .ib{border:0;background:none;color:var(--mut);padding:2px 5px;font-size:14px}
+  .ib:hover{color:var(--txt);background:none}
+  input,select{font:inherit;color:var(--txt);background:var(--card);border:1px solid var(--line);
+    border-radius:8px;padding:6px 8px;width:100%}
+  input:focus,select:focus{outline:none;border-color:var(--acc)}
+  .add{display:flex;gap:6px;margin-top:8px}
+  .field{display:grid;grid-template-columns:1fr 120px;align-items:center;gap:8px;margin-bottom:8px;color:var(--mut)}
+  .route{display:flex;align-items:center;gap:8px;background:var(--card);border-radius:8px;padding:8px 10px;margin-bottom:6px}
+  .route b{width:60px} .route .s{flex:1;color:var(--mut);font-size:12px}
+  .route .s.ok{color:var(--ok)}
+  .hint{color:var(--mut);font-size:12px;margin-top:6px}
+  pre{font:11px/1.5 Consolas,monospace;white-space:pre-wrap;color:#c4c4d6;background:var(--card);
+    border-radius:8px;padding:8px;max-height:330px;overflow:auto}
+  .toast{position:fixed;bottom:14px;left:50%;transform:translateX(-50%) translateY(20px);opacity:0;
+    background:var(--acc);padding:7px 14px;border-radius:9px;font-size:12px;transition:.25s;pointer-events:none}
+  .toast.show{opacity:1;transform:translateX(-50%)}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo"><svg viewBox="0 0 24 24" fill="#fff"><path d="M3 18h18l-1.6-9.2-4.6 3.9L12 5l-2.8 7.7-4.6-3.9z"/><rect x="3" y="19.3" width="18" height="2" rx="1"/></svg></div>
+  <div class="brand"><b>GodRealm</b><small id="sub">v1.0 · Curse City · margod</small></div>
+  <div class="pill" id="pill"><span class="dot"></span><span id="pillTxt">Parado</span></div>
+</header>
+
+<div class="controls">
+  <button class="primary" id="btnStart" onclick="call('Toggle')">▶ Start</button>
+  <button onclick="call('Fit')" title="Ajustar Roblox 800x600">⤢ Ajustar</button>
+  <button class="danger" onclick="call('Panic')" title="Para tudo e solta as teclas">■ Stop</button>
+</div>
+<div class="keys">
+  <span><kbd>F1</kbd>start/pause</span><span><kbd>F3</kbd>gravar rota</span>
+  <span><kbd>F4</kbd>ponto de luta</span><span><kbd>F5</kbd>ajustar</span><span><kbd>F12</kbd>sair</span>
+</div>
+
+<nav id="nav">
+  <button class="act" data-t="main">Main</button><button data-t="cartas">Cartas</button>
+  <button data-t="rotas">Rotas</button><button data-t="config">Config</button><button data-t="diag">Diag</button>
+</nav>
+
+<main>
+  <!-- MAIN -->
+  <section class="tab act" id="t-main">
+    <div class="sec">
+      <h3>Sessão <span class="r"><button class="sm" onclick="call('ResetStats')">Reset</button></span></h3>
+      <div class="grid">
+        <div class="stat g"><b id="sRaids">0</b><span>Raids</span></div>
+        <div class="stat p"><b id="sRph">–</b><span>Raids / hora</span></div>
+        <div class="stat"><b id="sTime">0:00:00</b><span>Tempo</span></div>
+        <div class="stat"><b id="sBaus">0</b><span>Baús abertos</span></div>
+        <div class="stat w"><b id="sCompras">0</b><span>Compras barradas</span></div>
+        <div class="stat"><b id="sFase">–</b><span>Fase</span></div>
+      </div>
+      <div style="margin-top:8px">
+        <div class="row">Última carta <b id="sCarta">–</b></div>
+        <div class="row">Roblox <b id="sRoblox">–</b></div>
+      </div>
+    </div>
+    <div class="sec">
+      <h3>Atividade <span class="r"><button class="sm" onclick="clearLog()">Limpar</button></span></h3>
+      <div class="log" id="log"></div>
+    </div>
+  </section>
+
+  <!-- CARTAS -->
+  <section class="tab" id="t-cartas">
+    <div class="sec">
+      <h3>Prioridade <span class="r" style="color:var(--mut);font-size:11px">foco: mais dano</span></h3>
+      <ul class="cards" id="cards"></ul>
+      <div class="add"><input id="newCard" placeholder="Nova carta (ex: sobrecarga)"><button class="sm" onclick="addCard()">Adicionar</button></div>
+      <p class="hint">Carta fora da lista: escolhe a que fala em causar dano; senão, a da esquerda.</p>
+    </div>
+    <button class="primary" style="width:100%" onclick="saveCfg()">Salvar prioridade</button>
+  </section>
+
+  <!-- ROTAS -->
+  <section class="tab" id="t-rotas">
+    <div class="sec">
+      <h3>Rotas das fases</h3>
+      <div id="routes"></div>
+      <p class="hint">Grave no <b>início</b> da fase. Aperte <kbd>F4</kbd> sempre que parar para lutar e <kbd>F3</kbd> (ou Parar) no fim.</p>
+    </div>
+    <div class="sec">
+      <h3>Fase do chefe</h3>
+      <div class="field">Segurar W até o boss (ms)<input type="number" id="cAndar" step="100"></div>
+    </div>
+  </section>
+
+  <!-- CONFIG -->
+  <section class="tab" id="t-config">
+    <div class="sec">
+      <h3>Baús</h3>
+      <div class="field">Lado do baú comum<select id="cLado"><option value="d">Direita (D)</option><option value="a">Esquerda (A)</option></select></div>
+      <div class="field">Espera antes de “Tentar de novo” (s)<input type="number" id="cEspera"></div>
+    </div>
+    <div class="sec">
+      <h3>Desempenho</h3>
+      <div class="field">Intervalo do OCR (ms)<input type="number" id="cIntervalo" step="50"></div>
+      <p class="hint">Trava de compra é sempre ativa: o macro nunca clica em “Comprar”.</p>
+    </div>
+    <button class="primary" style="width:100%" onclick="saveCfg()">Salvar configurações</button>
+  </section>
+
+  <!-- DIAG -->
+  <section class="tab" id="t-diag">
+    <div class="sec">
+      <h3>O que o OCR está lendo <span class="r"><button class="sm" onclick="diag()">Ler agora</button></span></h3>
+      <pre id="diag">Clique em “Ler agora” com o Roblox na tela.</pre>
+    </div>
+  </section>
+</main>
+<div class="toast" id="toast"></div>
+
+<script>
+// ---- ponte com o AutoHotkey (window.chrome.webview.hostObjects) ----
+const AHK = window.chrome?.webview?.hostObjects?.sync?.ahk;
+function call(fn, ...a){ try{ return AHK ? AHK[fn](...a) : mock(fn, ...a) }catch(e){ log('Erro: '+e,'err') } }
+
+let cfg = {cartas:[], lado:'d', andar:2800, espera:15, intervalo:400};
+const $ = id => document.getElementById(id);
+
+document.querySelectorAll('#nav button').forEach(b => b.onclick = () => {
+  document.querySelectorAll('#nav button,.tab').forEach(x => x.classList.remove('act'));
+  b.classList.add('act'); $('t-'+b.dataset.t).classList.add('act');
+});
+
+function toast(m){ const t=$('toast'); t.textContent=m; t.classList.add('show'); clearTimeout(t._h); t._h=setTimeout(()=>t.classList.remove('show'),1800) }
+function log(msg, cls='', time){
+  const d=document.createElement('div'); const t=time||new Date().toLocaleTimeString('pt-BR');
+  d.innerHTML=`<span class="t">${t}</span><span class="${cls}"></span>`; d.lastChild.textContent=msg;
+  const L=$('log'); L.appendChild(d); while(L.children.length>200) L.firstChild.remove(); L.scrollTop=L.scrollHeight;
+}
+function clearLog(){ $('log').innerHTML='' }
+
+// ---- cartas ----
+function renderCards(){
+  $('cards').innerHTML='';
+  cfg.cartas.forEach((c,i)=>{
+    const li=document.createElement('li');
+    li.innerHTML=`<span class="n">${i+1}</span><span class="nm"></span>
+      <button class="ib" title="Subir">↑</button><button class="ib" title="Descer">↓</button><button class="ib" title="Remover">✕</button>`;
+    li.querySelector('.nm').textContent=c;
+    const [up,dn,rm]=li.querySelectorAll('.ib');
+    up.onclick=()=>{ if(i>0){[cfg.cartas[i-1],cfg.cartas[i]]=[cfg.cartas[i],cfg.cartas[i-1]];renderCards()} };
+    dn.onclick=()=>{ if(i<cfg.cartas.length-1){[cfg.cartas[i+1],cfg.cartas[i]]=[cfg.cartas[i],cfg.cartas[i+1]];renderCards()} };
+    rm.onclick=()=>{ cfg.cartas.splice(i,1); renderCards() };
+    $('cards').appendChild(li);
+  });
+}
+function addCard(){
+  const v=$('newCard').value.trim().toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
+  if(v && !cfg.cartas.includes(v)){ cfg.cartas.push(v); renderCards() } $('newCard').value='';
+}
+$('newCard').addEventListener('keydown',e=>{ if(e.key==='Enter') addCard() });
+
+function fillCfg(){ renderCards(); $('cLado').value=cfg.lado; $('cAndar').value=cfg.andar; $('cEspera').value=cfg.espera; $('cIntervalo').value=cfg.intervalo }
+function saveCfg(){
+  cfg.lado=$('cLado').value; cfg.andar=+$('cAndar').value||2800; cfg.espera=+$('cEspera').value||15; cfg.intervalo=+$('cIntervalo').value||400;
+  call('SaveConfig', cfg.cartas.join('|'), cfg.lado, cfg.andar, cfg.espera, cfg.intervalo); toast('Configurações salvas');
+}
+function diag(){ $('diag').textContent='Lendo...'; setTimeout(()=>{ $('diag').textContent=call('Diag')||'(vazio)' },30) }
+
+// ---- rotas ----
+let rotas=[false,false,false], gravando=0;
+function renderRoutes(){
+  $('routes').innerHTML='';
+  [1,2,3].forEach(n=>{
+    const d=document.createElement('div'); d.className='route'; const ok=rotas[n-1];
+    const rec=gravando===n;
+    d.innerHTML=`<b>Fase ${n}</b><span class="s ${ok?'ok':''}">${rec?'● gravando…':ok?'✓ gravada':'sem rota'}</span>`;
+    const g=document.createElement('button'); g.className='sm'+(rec?' danger':''); g.textContent=rec?'Parar':'Gravar';
+    g.disabled = gravando && !rec; g.onclick=()=> rec ? call('StopRecord') : call('Record', n);
+    const x=document.createElement('button'); x.className='sm danger'; x.textContent='Apagar'; x.disabled=!ok||!!gravando;
+    x.onclick=()=>{ if(confirm('Apagar a rota da fase '+n+'?')) call('DeleteRoute', n) };
+    d.append(g,x); $('routes').appendChild(d);
+  });
+}
+
+// ---- estado vindo do AHK: gr.push({...}) ----
+const fmt = s => { s=Math.floor(s); return `${Math.floor(s/3600)}:${String(Math.floor(s/60)%60).padStart(2,'0')}:${String(s%60).padStart(2,'0')}` };
+window.gr = {
+  push(st){
+    if(st.cfg){ cfg=st.cfg; fillCfg() }
+    if(st.log) st.log.forEach(l=>log(l.m, l.c, l.t));
+    if('status' in st){
+      const p=$('pill'); p.className='pill '+({on:'on',rec:'rec',paused:'paused'}[st.status]||'');
+      $('pillTxt').textContent={on:'Rodando',rec:'Gravando',paused:'Pausado'}[st.status]||'Parado';
+      $('btnStart').textContent = st.status==='on' ? '❚❚ Pause' : '▶ Start';
+    }
+    if('raids' in st){ $('sRaids').textContent=st.raids; $('sTime').textContent=fmt(st.tempo);
+      $('sRph').textContent = st.tempo>60 ? (st.raids/(st.tempo/3600)).toFixed(1) : '–';
+      $('sBaus').textContent=st.baus; $('sCompras').textContent=st.compras;
+      $('sFase').textContent=st.fase||'–'; $('sCarta').textContent=st.carta||'–'; $('sRoblox').textContent=st.roblox||'–' }
+    if(st.rotas){ rotas=st.rotas; gravando=st.gravando||0; renderRoutes() }
+  }
+};
+
+// ---- modo prévia (fora do AHK) ----
+function mock(fn){ if(fn==='Diag') return 'TITULO:\nraid - fase 2\n\nPROMPT:\ne abrir\n\nDPS:\n1.57k dps'; toast(fn) }
+if(AHK){ call('Ready') } else {
+  gr.push({status:'on', raids:7, tempo:1520, baus:12, compras:2, fase:'Fase 2', carta:'Sobrecarga', roblox:'800x600 ✓',
+    rotas:[true,true,false], cfg:{cartas:['sobrecarga','furia elemental','mata-gigantes','conjuracao rapida','feridas graves','segundo folego','triagem','remendar','segurar a linha'],lado:'d',andar:2800,espera:15,intervalo:400},
+    log:[{t:'17:20:01',m:'Roblox ajustado: 800x600'},{t:'17:20:03',m:'Macro ON',c:'good'},{t:'17:20:05',m:'Rota da fase 1'},
+         {t:'17:21:40',m:'Carta: sobrecarga'},{t:'17:24:12',m:'Baú Grande sem chave — andando para o lado',c:'warn'},
+         {t:'17:24:13',m:'Baú aberto',c:'good'},{t:'17:24:16',m:'Tela de compra fechada',c:'warn'},{t:'17:24:30',m:'Tentar de novo (raid #7)',c:'good'},{t:'17:24:36',m:'Rota da fase 1'}]});
+}
+</script>
+</body>
+</html>

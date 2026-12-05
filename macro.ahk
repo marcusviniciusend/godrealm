@@ -1,11 +1,11 @@
 #Requires AutoHotkey v2.0
 #SingleInstance Force
 #Include lib\OCR.ahk   ; https://github.com/Descolada/OCR
+#Include gui.ahk
 
 ; ============================================================
-;  Roblox Raid Macro (Curse City) — OCR
-;  F1 = liga/desliga | F2 = debug do OCR | F12 = sair
-; F5 = reajusta o tamanho do Roblox
+;  GodRealm — macro de raid (Curse City) com OCR · by margod
+;  F1 = start/pause | F2 = debug do OCR | F5 = ajustar Roblox | F12 = sair
 ;  F3 = grava/para rota de uma fase | F4 = (gravando) marca "esperar inimigos"
 ;  Todas as regiões são FRAÇÕES da área da janela do Roblox
 ;  (funciona em janela ou tela cheia, em qualquer tamanho).
@@ -60,24 +60,22 @@ DPS_FIM_TIMEOUT_S    := 90   ; espera máxima pela morte do grupo
 ; ============================================================
 
 CoordMode "Mouse", "Screen"
-ativo := false
+ARQ_CONFIG := A_ScriptDir "\config.ini"
+ativo := false, ativoDesde := 0
 fimRaidEm := 0
 andouChefe := false
 passosLado := 0
 rotasFeitas := Map()
-AjustarRoblox()
-
 gravando := false, gravInicio := 0, gravLinhas := [], gravFase := 0
+sessao := Map("raids", 0, "baus", 0, "compras", 0, "carta", "", "fase", "", "tempoAcum", 0)
 
-F1:: {
-    global ativo := !ativo
-    Aviso(ativo ? "Macro ON" : "Macro OFF")
-    SetTimer Ciclo, ativo ? INTERVALO_MS : 0
-}
+CarregarConfig()
+AjustarRoblox()
+AbrirPainel()
 
-F2:: MsgBox(
-    "TOPO:`n" Ler(R_TOPO) "`n`nPROMPT:`n" Ler(R_PROMPT) "`n`nCENTRO:`n" Ler(R_CENTRO)
-    "`n`nCARTA E:`n" Ler(R_CARTA_E) "`n`nCARTA D:`n" Ler(R_CARTA_D), "Debug OCR")
+F1:: AlternarMacro()
+
+F2:: MsgBox(TextoDiag(), "GodRealm — Debug OCR")
 
 F5:: AjustarRoblox(true)
 
@@ -95,7 +93,8 @@ Ciclo() {
     if EhTelaCompra(centro) {
         if !SairDaCompra()
             return Pausar("Não consegui fechar a tela de compra. FECHE MANUALMENTE.")
-        Aviso("Tela de compra fechada")
+        sessao["compras"]++
+        Aviso("Tela de compra fechada", , "warn")
         return
     }
     ; 1b) Menu do Roblox aberto (Sair / Regenerar / Continuar) -> Esc
@@ -127,6 +126,10 @@ Ciclo() {
 
     ; 4b) Início das fases 1-3: toca a rota gravada
     n := FaseAtual()
+    if n
+        sessao["fase"] := "Fase " n
+    else if InStr(topo, "chefe")
+        sessao["fase"] := "Chefe"
     if n && !rotasFeitas.Has(n) {
         rotasFeitas[n] := true
         TocarRota(n)
@@ -137,6 +140,8 @@ Ciclo() {
     prompt := Ler(R_PROMPT)
     if InStr(prompt, "comprar") || InStr(prompt, "precisa") || InStr(prompt, "chave") {
         ; Baú Grande sem chave: NÃO aperta E, anda de lado
+        if passosLado = 0
+            Log("Baú Grande sem chave — andando para o lado", "warn")
         if passosLado < MAX_PASSOS_LADO {
             Tecla(TECLA_LADO, PASSO_LADO_MS)
             passosLado++
@@ -145,6 +150,8 @@ Ciclo() {
     }
     if InStr(prompt, "abrir") {
         Tecla("e")
+        sessao["baus"]++
+        Log("Baú aberto", "good")
         passosLado := 0
         return
     }
@@ -157,7 +164,8 @@ Ciclo() {
             if ClicarTexto(R_CENTRO, "Tentar") || ClicarTexto(R_TOPO, "Tentar") {
                 fimRaidEm := 0, passosLado := 0, andouChefe := false
                 rotasFeitas.Clear()
-                Aviso("Tentar de novo")
+                sessao["raids"]++
+                Aviso("Tentar de novo (raid #" sessao["raids"] ")", , "good")
             }
         }
         return
@@ -220,33 +228,43 @@ EhDano(t) => (InStr(t, "dano") || InStr(t, "damage")) && !InStr(t, "recebe") && 
 
 ClicarCarta(r, nome) {
     ClicarFrac(r[1] + r[3] / 2, r[2] + r[4] / 2)
+    sessao["carta"] := StrTitle(nome)
     Aviso("Carta: " nome)
 }
 
 ; ========================= ROTAS ============================
 F3:: {
-    global gravando, gravInicio, gravLinhas, gravFase, ativo
-    if !gravando {
-        ativo := false
-        SetTimer Ciclo, 0
-        f := FaseAtual()
-        ib := InputBox("Gravar rota de qual fase? (1-3)`nComece no início da fase.", "Gravar rota", "w260 h130", f ? f : 1)
-        if ib.Result != "OK"
-            return
-        gravFase := Integer(ib.Value)
-        gravLinhas := [], gravInicio := A_TickCount, gravando := true
-        Aviso("GRAVANDO fase " gravFase ": F4 = esperar inimigos, F3 = parar", 4000)
-    } else {
-        gravando := false
-        DirCreate PASTA_ROTAS
-        arq := PASTA_ROTAS "\fase" gravFase ".txt"
-        try FileDelete arq
-        txt := ""
-        for l in gravLinhas
-            txt .= l "`n"
-        FileAppend txt, arq, "UTF-8"
-        Aviso("Rota da fase " gravFase " salva (" gravLinhas.Length " eventos)", 3000)
-    }
+    if gravando
+        return PararGravacao()
+    f := FaseAtual()
+    ib := InputBox("Gravar rota de qual fase? (1-3)`nComece no início da fase.", "Gravar rota", "w260 h130", f ? f : 1)
+    if ib.Result = "OK"
+        IniciarGravacao(Integer(ib.Value))
+}
+
+IniciarGravacao(n) {
+    global gravando, gravInicio, gravLinhas, gravFase
+    if n < 1 || n > 3
+        return
+    PararMacro()
+    gravFase := n, gravLinhas := [], gravInicio := A_TickCount, gravando := true
+    try WinActivate JANELA
+    Aviso("GRAVANDO fase " n ": F4 = esperar inimigos, F3 = parar", 4000, "err")
+}
+
+PararGravacao() {
+    global gravando
+    if !gravando
+        return
+    gravando := false
+    DirCreate PASTA_ROTAS
+    arq := PASTA_ROTAS "\fase" gravFase ".txt"
+    try FileDelete arq
+    txt := ""
+    for l in gravLinhas
+        txt .= l "`n"
+    FileAppend txt, arq, "UTF-8"
+    Aviso("Rota da fase " gravFase " salva (" gravLinhas.Length " eventos)", 3000, "good")
 }
 
 #HotIf gravando
@@ -356,6 +374,7 @@ AjustarRoblox(avisar := false) {
     WinGetClientPos , , &cw, &ch, JANELA
     WinMove ROBLOX_X, ROBLOX_Y, ROBLOX_W + (ow - cw), ROBLOX_H + (oh - ch), JANELA
     Aviso("Roblox ajustado: " ROBLOX_W "x" ROBLOX_H)
+    PosicionarPainel()
     return true
 }
 
@@ -405,13 +424,93 @@ Normalizar(s) {
 }
 
 Pausar(msg) {
-    global ativo := false
-    SetTimer Ciclo, 0
+    PararMacro()
     SoundBeep 1000, 300
-    Aviso("PAUSADO: " msg, 6000)
+    Aviso("PAUSADO: " msg, 6000, "err")
 }
 
-Aviso(msg, ms := 1500) {
+Aviso(msg, ms := 1500, cls := "") {
     ToolTip msg
     SetTimer () => ToolTip(), -ms
+    UiLog(msg, cls)
+}
+
+Log(msg, cls := "") => UiLog(msg, cls)
+
+; ===================== CONTROLE / SESSÃO ====================
+AlternarMacro() => ativo ? PararMacro(true) : IniciarMacro()
+
+IniciarMacro() {
+    global ativo, ativoDesde
+    if gravando
+        return
+    ativo := true, ativoDesde := A_TickCount
+    try WinActivate JANELA
+    SetTimer Ciclo, INTERVALO_MS
+    Aviso("Macro ON", , "good")
+    UiPush()
+}
+
+PararMacro(avisar := false) {
+    global ativo, ativoDesde
+    if ativo
+        sessao["tempoAcum"] += A_TickCount - ativoDesde
+    ativo := false
+    SetTimer Ciclo, 0
+    if avisar
+        Aviso("Macro pausado", , "warn")
+    UiPush()
+}
+
+PararTudo() {
+    PararGravacao()
+    PararMacro()
+    for k in ["w", "a", "s", "d", "e"]
+        Send "{" k " up}"
+    Aviso("STOP: macro parado e teclas soltas", 2500, "err")
+}
+
+TempoSessao() => (sessao["tempoAcum"] + (ativo ? A_TickCount - ativoDesde : 0)) // 1000
+
+ZerarSessao() {
+    global ativoDesde
+    for k in ["raids", "baus", "compras", "tempoAcum"]
+        sessao[k] := 0
+    sessao["carta"] := "", sessao["fase"] := ""
+    ativoDesde := A_TickCount
+    Log("Sessão zerada")
+}
+
+TextoDiag() => "TÍTULO:`n" Ler(R_TITULO) "`n`nTOPO:`n" Ler(R_TOPO) "`n`nPROMPT:`n" Ler(R_PROMPT)
+    . "`n`nDPS:`n" Ler(R_DPS) "`n`nCENTRO:`n" Ler(R_CENTRO)
+    . "`n`nCARTA E:`n" Ler(R_CARTA_E) "`n`nCARTA D:`n" Ler(R_CARTA_D)
+
+; ========================= CONFIG.INI =======================
+CarregarConfig() {
+    global PRIORIDADE_CARTAS, TECLA_LADO, ANDAR_CHEFE_MS, ESPERA_BAUS_S, INTERVALO_MS
+    if !FileExist(ARQ_CONFIG)
+        return
+    c := IniRead(ARQ_CONFIG, "geral", "cartas", "")
+    if c != ""
+        PRIORIDADE_CARTAS := StrSplit(c, "|")
+    TECLA_LADO     := IniRead(ARQ_CONFIG, "geral", "lado", TECLA_LADO)
+    ANDAR_CHEFE_MS := Integer(IniRead(ARQ_CONFIG, "geral", "andar", ANDAR_CHEFE_MS))
+    ESPERA_BAUS_S  := Integer(IniRead(ARQ_CONFIG, "geral", "espera", ESPERA_BAUS_S))
+    INTERVALO_MS   := Integer(IniRead(ARQ_CONFIG, "geral", "intervalo", INTERVALO_MS))
+}
+
+SalvarConfig(cartas, lado, andar, espera, intervalo) {
+    global PRIORIDADE_CARTAS, TECLA_LADO, ANDAR_CHEFE_MS, ESPERA_BAUS_S, INTERVALO_MS
+    PRIORIDADE_CARTAS := cartas = "" ? [] : StrSplit(cartas, "|")
+    TECLA_LADO := (lado = "a") ? "a" : "d"
+    ANDAR_CHEFE_MS := Integer(andar), ESPERA_BAUS_S := Integer(espera)
+    INTERVALO_MS := Max(150, Integer(intervalo))
+    IniWrite cartas, ARQ_CONFIG, "geral", "cartas"
+    IniWrite TECLA_LADO, ARQ_CONFIG, "geral", "lado"
+    IniWrite ANDAR_CHEFE_MS, ARQ_CONFIG, "geral", "andar"
+    IniWrite ESPERA_BAUS_S, ARQ_CONFIG, "geral", "espera"
+    IniWrite INTERVALO_MS, ARQ_CONFIG, "geral", "intervalo"
+    if ativo
+        SetTimer Ciclo, INTERVALO_MS
+    Log("Configurações salvas", "good")
 }
