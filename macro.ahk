@@ -5,6 +5,7 @@
 ; ============================================================
 ;  Roblox Raid Macro (Curse City) — OCR
 ;  F1 = liga/desliga | F2 = debug do OCR | F12 = sair
+;  F3 = grava/para rota de uma fase | F4 = (gravando) marca "esperar inimigos"
 ;  Todas as regiões são FRAÇÕES da área da janela do Roblox
 ;  (funciona em janela ou tela cheia, em qualquer tamanho).
 ; ============================================================
@@ -45,6 +46,12 @@ ESPERA_BAUS_S   := 15      ; tempo para abrir baús antes de "Tentar de novo"
 
 ; Fase do chefe: anda reto até o boss
 ANDAR_CHEFE_MS := 2800     ; 2-3 s até o boss
+; Rotas das fases 1-3 (gravadas com F3)
+R_TITULO := [0.38, 0.00, 0.24, 0.07]  ; "Raid - Fase X"
+R_DPS    := [0.00, 0.25, 0.16, 0.32]  ; "0 DPS" no canto esquerdo
+PASTA_ROTAS := A_ScriptDir "\rotas"
+DPS_INICIO_TIMEOUT_S := 8    ; espera a luta começar (DPS > 0)
+DPS_FIM_TIMEOUT_S    := 90   ; espera máxima pela morte do grupo
 ; ============================================================
 
 CoordMode "Mouse", "Screen"
@@ -52,6 +59,8 @@ ativo := false
 fimRaidEm := 0
 andouChefe := false
 passosLado := 0
+rotasFeitas := Map()
+gravando := false, gravInicio := 0, gravLinhas := [], gravFase := 0
 
 F1:: {
     global ativo := !ativo
@@ -107,6 +116,14 @@ Ciclo() {
         return
     }
 
+    ; 4b) Início das fases 1-3: toca a rota gravada
+    n := FaseAtual()
+    if n && !rotasFeitas.Has(n) {
+        rotasFeitas[n] := true
+        TocarRota(n)
+        return
+    }
+
     ; 5) Baús (antes de reiniciar a raid)
     prompt := Ler(R_PROMPT)
     if InStr(prompt, "comprar") || InStr(prompt, "precisa") || InStr(prompt, "chave") {
@@ -130,6 +147,7 @@ Ciclo() {
         if (A_TickCount - fimRaidEm) / 1000 >= ESPERA_BAUS_S {
             if ClicarTexto(R_CENTRO, "Tentar") || ClicarTexto(R_TOPO, "Tentar") {
                 fimRaidEm := 0, passosLado := 0, andouChefe := false
+                rotasFeitas.Clear()
                 Aviso("Tentar de novo")
             }
         }
@@ -194,6 +212,125 @@ EhDano(t) => (InStr(t, "dano") || InStr(t, "damage")) && !InStr(t, "recebe") && 
 ClicarCarta(r, nome) {
     ClicarFrac(r[1] + r[3] / 2, r[2] + r[4] / 2)
     Aviso("Carta: " nome)
+}
+
+; ========================= ROTAS ============================
+F3:: {
+    global gravando, gravInicio, gravLinhas, gravFase, ativo
+    if !gravando {
+        ativo := false
+        SetTimer Ciclo, 0
+        f := FaseAtual()
+        ib := InputBox("Gravar rota de qual fase? (1-3)`nComece no início da fase.", "Gravar rota", "w260 h130", f ? f : 1)
+        if ib.Result != "OK"
+            return
+        gravFase := Integer(ib.Value)
+        gravLinhas := [], gravInicio := A_TickCount, gravando := true
+        Aviso("GRAVANDO fase " gravFase ": F4 = esperar inimigos, F3 = parar", 4000)
+    } else {
+        gravando := false
+        DirCreate PASTA_ROTAS
+        arq := PASTA_ROTAS "\fase" gravFase ".txt"
+        try FileDelete arq
+        txt := ""
+        for l in gravLinhas
+            txt .= l "`n"
+        FileAppend txt, arq, "UTF-8"
+        Aviso("Rota da fase " gravFase " salva (" gravLinhas.Length " eventos)", 3000)
+    }
+}
+
+#HotIf gravando
+F4:: Marcar("esperar", "-")
+~*w:: Marcar("down", "w")
+~*w up:: Marcar("up", "w")
+~*a:: Marcar("down", "a")
+~*a up:: Marcar("up", "a")
+~*s:: Marcar("down", "s")
+~*s up:: Marcar("up", "s")
+~*d:: Marcar("down", "d")
+~*d up:: Marcar("up", "d")
+#HotIf
+
+Marcar(acao, k) {
+    global gravLinhas, gravInicio
+    static presas := Map()
+    if acao = "down" {
+        if presas.Has(k) && presas[k]
+            return              ; ignora auto-repeat da tecla
+        presas[k] := true
+    } else if acao = "up"
+        presas[k] := false
+    if acao = "esperar"
+        Aviso("Ponto de espera marcado")
+    gravLinhas.Push((A_TickCount - gravInicio) "|" acao "|" k)
+}
+
+TocarRota(n) {
+    global ativo
+    arq := PASTA_ROTAS "\fase" n ".txt"
+    if !FileExist(arq)
+        return false
+    Aviso("Rota da fase " n)
+    presas := Map(), t0 := A_TickCount, pausa := 0
+    for linha in StrSplit(FileRead(arq, "UTF-8"), "`n", "`r") {
+        if linha = ""
+            continue
+        p := StrSplit(linha, "|")
+        espera := Integer(p[1]) + pausa - (A_TickCount - t0)
+        if espera > 0
+            Sleep espera
+        if !ativo
+            break
+        switch p[2] {
+            case "down":
+                Send "{" p[3] " down}"
+                presas[p[3]] := true
+            case "up":
+                Send "{" p[3] " up}"
+                presas[p[3]] := false
+            case "esperar":
+                ini := A_TickCount
+                for k, v in presas
+                    if v
+                        Send "{" k " up}"
+                EsperarInimigos()
+                for k, v in presas
+                    if v
+                        Send "{" k " down}"
+                pausa += A_TickCount - ini
+        }
+    }
+    for k in ["w", "a", "s", "d"]
+        Send "{" k " up}"
+    return true
+}
+
+EsperarInimigos() {
+    global ativo
+    ini := A_TickCount   ; 1) espera a luta começar
+    while ativo && DpsZero() && (A_TickCount - ini < DPS_INICIO_TIMEOUT_S * 1000)
+        Sleep 300
+    ini := A_TickCount, zeros := 0   ; 2) espera o grupo morrer (DPS = 0 estável)
+    while ativo && (A_TickCount - ini < DPS_FIM_TIMEOUT_S * 1000) {
+        zeros := DpsZero() ? zeros + 1 : 0
+        if zeros >= 3
+            break
+        Sleep 400
+    }
+}
+
+DpsZero() {
+    t := Ler(R_DPS)
+    if !InStr(t, "dps")
+        return true
+    return RegExMatch(t, "(^|[^\d.,k])[0o]\s*dps")
+}
+
+FaseAtual() {
+    if RegExMatch(Ler(R_TITULO), "fase\s*([123])", &m)
+        return Integer(m[1])
+    return 0
 }
 
 ; ======================== HELPERS ===========================

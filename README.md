@@ -20,6 +20,8 @@ Macro pessoal em AutoHotkey v2 para raids no Roblox. Ele aperta **E** em loop e 
 |-------|------|
 | F1  | Liga/desliga |
 | F2  | Mostra o que o OCR está lendo (calibração) |
+| F3  | Grava/para a rota de uma fase (1-3) |
+| F4  | Durante a gravação: marca "esperar inimigos" |
 | F12 | Fecha o macro |
 
 ## Calibração
@@ -32,3 +34,11 @@ As configurações ficam no topo do `macro.ahk`:
 - `BOTOES_SAIR`: textos dos botões usados para sair da tela de compra.
 
 Se o clique em "Cancelar" cair no lugar errado, a sua versão do OCR provavelmente devolve as coordenadas relativas à região. Nesse caso, some `CENTRO[1]`/`CENTRO[2]` no `Click` dentro de `SairDaCompra()`.
+
+## Gravando as rotas (fases 1 a 3)
+
+1. Com o macro desligado, no **início** da fase, aperte **F3** e confirme o número da fase.
+2. Faça o caminho normalmente com W/A/S/D. Sempre que **parar para lutar**, aperte **F4**: na reprodução, o macro espera o DPS subir e voltar a 0 antes de seguir.
+3. No fim da fase, aperte **F3** de novo. A rota fica salva em `rotas/faseN.txt`.
+
+Depois disso, ligue o macro (F1) no início de uma fase ou na tela de fim de raid.
