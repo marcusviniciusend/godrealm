@@ -26,10 +26,13 @@ X_COMPRA  := [0.745, 0.205]            ; posição do X da janela "Comprar Robux
 
 ; Cartas: a mais alta na lista ganha (sem acentos, minúsculo)
 PRIORIDADE_CARTAS := [
-    "furia elemental",   ; golpes super efetivos 2x -> 4x
-    "mata-gigantes",     ; +50% dano em chefes
-    "feridas graves",    ; inimigos sem cura
-    "segundo folego",
+    "sobrecarga",          ; habilidades de TODOS os campeões +50% dano
+    "furia elemental",     ; golpes super efetivos 2x -> 4x
+    "mata-gigantes",       ; +50% dano em chefes
+    "conjuracao rapida",   ; magos (seus maiores DPS) com recarga 50% mais rápida
+    "feridas graves",      ; inimigos sem cura
+    "segundo folego",      ; daqui pra baixo é sobrevivência/suporte
+    "triagem",
     "remendar",
     "segurar a linha",
 ]
@@ -41,7 +44,7 @@ MAX_PASSOS_LADO := 12
 ESPERA_BAUS_S   := 15      ; tempo para abrir baús antes de "Tentar de novo"
 
 ; Fase do chefe: anda reto até o boss
-ANDAR_CHEFE_MS := 3000     ; ajuste: tempo segurando W
+ANDAR_CHEFE_MS := 2800     ; 2-3 s até o boss
 ; ============================================================
 
 CoordMode "Mouse", "Screen"
