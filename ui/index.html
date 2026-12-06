@@ -185,7 +185,7 @@
 const WV = window.chrome?.webview;
 function call(fn, ...a){ try{ WV ? WV.postMessage([fn, ...a].join('\x1f')) : mock(fn, ...a) }catch(e){ log('Erro: '+e,'err') } }
 
-let cfg = {cartas:[], lado:'d', andar:2800, espera:15, intervalo:400};
+let cfg = {cartas:[], lado:"d", andar:2800, espera:8, intervalo:400};
 const $ = id => document.getElementById(id);
 
 document.querySelectorAll('#nav button').forEach(b => b.onclick = () => {

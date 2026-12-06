@@ -43,7 +43,8 @@ PRIORIDADE_CARTAS := [
 TECLA_LADO      := "d"     ; lado onde fica o baú comum
 PASSO_LADO_MS   := 150
 MAX_PASSOS_LADO := 12
-ESPERA_BAUS_S   := 15      ; tempo para abrir baús antes de "Tentar de novo"
+ESPERA_BAUS_S   := 8       ; espera máxima pelos baús antes de "Tentar de novo"
+APOS_BAU_MS     := 1500    ; depois de abrir o baú comum, espera isso e já reinicia
 
 ; Fase do chefe: anda reto até o boss
 ANDAR_CHEFE_MS := 2800     ; 2-3 s até o boss
@@ -64,7 +65,7 @@ ARQ_CONFIG := A_ScriptDir "\config.ini"
 ativo := false, ativoDesde := 0
 fimRaidEm := 0
 andouChefe := false
-passosLado := 0
+passosLado := 0, ultimoBauEm := 0
 rotasFeitas := Map()
 gravando := false, gravInicio := 0, gravLinhas := [], gravFase := 0
 sessao := Map("raids", 0, "baus", 0, "compras", 0, "carta", "", "fase", "", "tempoAcum", 0)
@@ -83,7 +84,7 @@ F12:: ExitApp
 
 ; ======================== LOOP ==============================
 Ciclo() {
-    global fimRaidEm, andouChefe, passosLado
+    global fimRaidEm, andouChefe, passosLado, ultimoBauEm
     if !WinActive(JANELA)
         return
 
@@ -100,6 +101,12 @@ Ciclo() {
     ; 1b) Menu do Roblox aberto (Sair / Regenerar / Continuar) -> Esc
     if EhMenuRoblox(centro) {
         Tecla("Esc")
+        return
+    }
+
+    ; 1c) Confirmação "Tentar a Raid de novo?" -> botão verde
+    if InStr(centro, "tentar a raid") || InStr(centro, "recomecara") {
+        ClicarFrac(0.548, 0.575)
         return
     }
 
@@ -151,6 +158,7 @@ Ciclo() {
     if InStr(prompt, "abrir") {
         Tecla("e")
         sessao["baus"]++
+        ultimoBauEm := A_TickCount
         Log("Baú aberto", "good")
         passosLado := 0
         return
@@ -160,9 +168,11 @@ Ciclo() {
     if InStr(topo, "raid completed") || InStr(centro, "raid conclu") {
         if !fimRaidEm
             fimRaidEm := A_TickCount
-        if (A_TickCount - fimRaidEm) / 1000 >= ESPERA_BAUS_S {
+        pronto := (ultimoBauEm && A_TickCount - ultimoBauEm >= APOS_BAU_MS)
+               || (A_TickCount - fimRaidEm) / 1000 >= ESPERA_BAUS_S
+        if pronto {
             if ClicarTexto(R_CENTRO, "Tentar") || ClicarTexto(R_TOPO, "Tentar") {
-                fimRaidEm := 0, passosLado := 0, andouChefe := false
+                fimRaidEm := 0, passosLado := 0, andouChefe := false, ultimoBauEm := 0
                 rotasFeitas.Clear()
                 sessao["raids"]++
                 Aviso("Tentar de novo (raid #" sessao["raids"] ")", , "good")
