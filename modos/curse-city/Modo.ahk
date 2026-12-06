@@ -147,7 +147,9 @@ class ModoCurseCity extends ModoBase {
     ; Depois do chefe morrer os baús aparecem num ponto fixo à frente.
     ; Anda em passos curtos até o prompt do baú aparecer.
     DeveProcurarBau() {
-        if !this.andouChefe || this.passosFrente >= Config.Opcao("max_passos_frente", 15)
+        ; não depende de ter andado até o chefe: funciona mesmo se o macro
+        ; for ligado com o chefe já derrotado
+        if this.passosFrente >= Config.Opcao("max_passos_frente", 15)
             return false
         if !Visao.Tem("titulo_chefe")
             return false
