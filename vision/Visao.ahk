@@ -39,6 +39,15 @@ class Visao {
         return res ? Normalizar(res.Text) : ""
     }
 
+    ; lê a região com outra escala (sem cache) — útil como segunda tentativa
+    static LerComEscala(nomeRegiao, esc) {
+        try {
+            r := Janela.RegiaoTela(Config.Regiao(nomeRegiao))
+            return Normalizar(OCR.FromRect(r.x, r.y, r.w, r.h, {scale: esc}).Text)
+        }
+        return ""
+    }
+
     static _OcrRegiao(nomeRegiao) {
         if this._cache.Has(nomeRegiao)
             return this._cache[nomeRegiao]

@@ -109,10 +109,25 @@ class ModoCurseCity extends ModoBase {
 
     ; ---------------- rotas das fases 1–3 ----------------
     FaseAtual() {
-        ; o OCR às vezes come a palavra "Fase": aceita "raid - fase 3" e "raid - 3"
-        if RegExMatch(Visao.Ler("titulo"), "raid\W*(?:f\w*\s*)?([123])\b", &m)
-            return Integer(m[1])
-        return 0
+        ; o OCR às vezes come a palavra "Fase": aceita "raid - fase 3" e "raid - 3".
+        ; se não reconhecer, tenta de novo em outra escala (cache por ciclo)
+        if this.HasOwnProp("_faseCiclo") && this._faseCiclo[1] = Visao._cache
+            return this._faseCiclo[2]
+        n := 0
+        for txt in [Visao.Ler("titulo"), "", ""] {
+            if A_Index = 2
+                txt := Visao.LerComEscala("titulo", 2)
+            else if A_Index = 3
+                txt := Visao.LerComEscala("titulo", 4)
+            if RegExMatch(txt, "(?:raid|fase)\W*(?:f\w*\s*)?([123])\b", &m) {
+                n := Integer(m[1])
+                break
+            }
+            if InStr(txt, "chefe")
+                break
+        }
+        this._faseCiclo := [Visao._cache, n]
+        return n
     }
 
     FaseSemRota() {
