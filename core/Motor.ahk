@@ -124,7 +124,7 @@ class Motor {
 
 ; ---------------- controle geral ----------------
 class GodRealm {
-    static Versao := "2.0"
+    static Versao := "0.12"
     static Ativo := false
     static _timer := ObjBindMethod(Motor, "Ciclo")
 

@@ -106,7 +106,7 @@
 <body>
 <header>
   <div class="logo"><svg viewBox="0 0 24 24" fill="#fff"><path d="M3 18h18l-1.6-9.2-4.6 3.9L12 5l-2.8 7.7-4.6-3.9z"/><rect x="3" y="19.3" width="18" height="2" rx="1"/></svg></div>
-  <div class="brand"><b>GodRealm</b><small><span id="ver">v2.0</span> · <select class="modesel" id="modeSel" title="Modo"></select> · margod</small></div>
+  <div class="brand"><b>GodRealm</b><small><span id="ver">v0.12</span> · <select class="modesel" id="modeSel" title="Modo"></select> · margod</small></div>
   <div class="pill" id="pill"><span class="dot"></span><span id="pillTxt">Parado</span></div>
 </header>
 
@@ -335,13 +335,13 @@ $('modeSel').onchange = e => call('setMode', e.target.value);
 // ---------- prévia fora do AHK ----------
 function mock(cmd){ if(cmd==='diag') return gr.push({diag:'FindText: ativo\nRoblox: 800x600 ✓\n\n── DETECTORES ──\nprompt_abrir       ✓ findtext (412,388)\ntela_compra        ·'}); toast(cmd) }
 if(WV){ call('ready') } else {
-  gr.push({versao:'2.0', status:'on', modo:{id:'curse-city'}, modos:[{id:'curse-city',nome:'Curse City (Raid)'}], findtext:1, roblox:'800x600 ✓',
+  gr.push({versao:'0.12', status:'on', modo:{id:'curse-city'}, modos:[{id:'curse-city',nome:'Curse City (Raid)'}], findtext:1, roblox:'800x600 ✓',
     sessao:{raids:7,tempo:1520,baus:12,compras:2,travas:0,tela:'Início de fase',fase:'Fase 2',carta:'Sobrecarga'},
     rotas:[{nome:'fase1',existe:1},{nome:'fase2',existe:1},{nome:'fase3',existe:0}],
     opcoes:{cartas:['sobrecarga','furia elemental','mata-gigantes'],tecla_lado:'d',espera_baus_s:8,apos_bau_ms:1500,intervalo_ms:400,andar_chefe_ms:2800,trava_seg:30,dps_fim_timeout_s:90},
     opcoesUi:[{chave:'cartas',rotulo:'Prioridade de cartas',tipo:'lista',aba:'cartas',dica:'Fora da lista: a que fala em dano.'},{chave:'andar_chefe_ms',rotulo:'Segurar W até o chefe (ms)',tipo:'numero',aba:'rotas'},{chave:'tecla_lado',rotulo:'Lado do baú comum',tipo:'escolha',aba:'config',escolhas:[['d','Direita (D)'],['a','Esquerda (A)']]},{chave:'espera_baus_s',rotulo:'Espera máx. pelos baús (s)',tipo:'numero',aba:'config'}],
     detectores:[{nome:'tela_compra',padrao:0,ocr:1,clique:0},{nome:'prompt_abrir',padrao:1,ocr:1,clique:0},{nome:'botao_tentar',padrao:0,ocr:1,clique:1}],
-    log:[{t:'01:40:01',m:'GodRealm 2.0 · modo Curse City (Raid)'},{t:'01:40:03',m:'Macro ON',c:'good'},{t:'01:40:05',m:'Rota \'fase1\''},{t:'01:41:40',m:'Carta: Sobrecarga'},{t:'01:44:12',m:'Baú Grande sem chave — andando para o lado',c:'warn'},{t:'01:44:13',m:'Baú aberto',c:'good'},{t:'01:44:16',m:'Tentar de novo (raid #7)',c:'good'}]});
+    log:[{t:'01:40:01',m:'GodRealm 0.12 · modo Curse City (Raid)'},{t:'01:40:03',m:'Macro ON',c:'good'},{t:'01:40:05',m:'Rota \'fase1\''},{t:'01:41:40',m:'Carta: Sobrecarga'},{t:'01:44:12',m:'Baú Grande sem chave — andando para o lado',c:'warn'},{t:'01:44:13',m:'Baú aberto',c:'good'},{t:'01:44:16',m:'Tentar de novo (raid #7)',c:'good'}]});
 }
 </script>
 </body>
