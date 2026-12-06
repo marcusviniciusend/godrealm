@@ -74,15 +74,18 @@ class Motor {
         }
         Janela.Ativar()
         Visao.NovoQuadro()
+        t0 := A_TickCount
         try {
             for t in Modos.Ativo._telas {
                 if t.detectar.Call() {
+                    Sessao.cicloMs := A_TickCount - t0
                     this._Entrou(t)
                     t.agir.Call()
                     this._ChecarTrava(t)
                     return
                 }
             }
+            Sessao.cicloMs := A_TickCount - t0
             this._Entrou({nome: "—", maxSeg: 0})
             if A_TickCount - this._desde > 15000 && !this._avisouNada {
                 this._avisouNada := true

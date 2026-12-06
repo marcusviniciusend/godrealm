@@ -2,7 +2,7 @@
   "nome": "Curse City (Raid)",
   "descricao": "Raid de 4 fases: 3 fases com rota gravada + chefe. Roblox em 800x600.",
   "regioes": {
-    "titulo":   [0.40, 0.01, 0.20, 0.045],
+    "titulo":   [0.36, 0.005, 0.28, 0.05],
     "topo":     [0.25, 0.08, 0.50, 0.20],
     "prompt":   [0.10, 0.45, 0.70, 0.20],
     "centro":   [0.10, 0.12, 0.80, 0.76],
@@ -11,7 +11,7 @@
     "dps":      [0.00, 0.25, 0.16, 0.32],
     "botao_fase": [0.40, 0.185, 0.20, 0.06]
   },
-  "escalas": { "botao_fase": 4, "titulo": 3 },
+  "escalas": { "centro": 1, "botao_fase": 4, "titulo": 3 },
   "detectores": {
     "tela_compra":            { "regiao": "centro", "padrao": "", "err": [0.1, 0.1], "ocr": ["comprar robux", "robux e item", "metodo de pagamento", "r$"] },
     "botao_fechar_compra":    { "regiao": "centro", "padrao": "", "err": [0.1, 0.1], "ocr": [], "clique": [0.745, 0.205] },

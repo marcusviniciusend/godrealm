@@ -144,6 +144,7 @@
       </div>
       <div style="margin-top:8px">
         <div class="row">Tela atual <b id="sTela">–</b></div>
+        <div class="row">Tempo de leitura <b id="sCiclo">–</b></div>
         <div class="row">Fase <b id="sFase">–</b></div>
         <div class="row">Última carta <b id="sCarta">–</b></div>
         <div class="row">Roblox <b id="sRoblox">–</b></div>
@@ -319,7 +320,7 @@ window.gr = { push(st){
     $('sRaids').textContent=s.raids; $('sTime').textContent=fmt(s.tempo);
     $('sRph').textContent = s.tempo>60 ? (s.raids/(s.tempo/3600)).toFixed(1) : '–';
     $('sBaus').textContent=s.baus; $('sCompras').textContent=s.compras; $('sTravas').textContent=s.travas;
-    $('sTela').textContent=s.tela||'–'; $('sFase').textContent=s.fase||'–'; $('sCarta').textContent=s.carta||'–' }
+    $('sTela').textContent=s.tela||'–'; $('sCiclo').textContent = s.cicloMs ? s.cicloMs+' ms' : '–'; $('sFase').textContent=s.fase||'–'; $('sCarta').textContent=s.carta||'–' }
   if(st.roblox) $('sRoblox').textContent=st.roblox;
   if(st.rotas){ rotas=st.rotas; gravando=st.gravando||''; renderRoutes(); $('recbar').classList.toggle('show', !!gravando); $('recNome').textContent=gravando }
   if('gravPontos' in st) $('recPontos').textContent=st.gravPontos;

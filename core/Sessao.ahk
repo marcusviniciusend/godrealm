@@ -4,7 +4,7 @@
 
 class Sessao {
     static raids := 0, baus := 0, compras := 0, travas := 0
-    static carta := "", tela := "", fase := ""
+    static carta := "", tela := "", fase := "", cicloMs := 0
     static _acum := 0, _desde := 0
 
     static Rodando(sim) {
@@ -25,5 +25,5 @@ class Sessao {
 
     static ParaUi() => Map("raids", this.raids, "baus", this.baus, "compras", this.compras
         , "travas", this.travas, "tempo", this.Segundos(), "carta", this.carta
-        , "fase", this.fase, "tela", this.tela)
+        , "fase", this.fase, "tela", this.tela, "cicloMs", this.cicloMs)
 }
