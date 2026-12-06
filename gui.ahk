@@ -6,7 +6,8 @@
 #Include lib\WebView2\WebView2.ahk
 
 PAINEL_W := 440
-uiGui := 0, uiWv := 0, uiCtl := 0
+uiGui := 0, uiWv := 0, uiCtl := 0, uiMsgToken := 0
+movendoJanelas := false
 
 AbrirPainel() {
     global uiGui, uiWv, uiCtl
@@ -19,7 +20,8 @@ AbrirPainel() {
         dll := A_ScriptDir "\lib\WebView2\" (A_PtrSize = 8 ? "64bit" : "32bit") "\WebView2Loader.dll"
         uiCtl := WebView2.CreateControllerAsync(uiGui.Hwnd, , A_ScriptDir "\.webview", , dll).await2()
         uiWv := uiCtl.CoreWebView2
-        uiWv.AddHostObjectToScript("ahk", Ponte())
+        global uiMsgToken := uiWv.add_WebMessageReceived(OnUiMsg)
+        OnMessage(0x0003, AoMoverPainel)   ; WM_MOVE: Roblox acompanha o painel
         uiWv.Navigate("file:///" StrReplace(A_ScriptDir, "\", "/") "/ui/index.html")
         SetTimer UiPush, 1000
         return true
@@ -29,39 +31,62 @@ AbrirPainel() {
     }
 }
 
-; Encaixa o painel colado à direita da janela do Roblox
+;  Layout: Roblox à esquerda + painel à direita, centralizados juntos
 PosicionarPainel(mostrar := false) {
-    global uiGui
+    global uiGui, movendoJanelas
     if !uiGui
         return
-    if WinExist(JANELA) {
-        WinGetPos &rx, &ry, &rw, &rh, JANELA
-        opts := Format("x{} y{} w{} h{}", rx + rw, ry, PAINEL_W, rh - 40)
-    } else
-        opts := Format("w{} h{}", PAINEL_W, 640)
-    uiGui.Show(opts (mostrar ? "" : " NA"))
+    if !WinExist(JANELA) {
+        uiGui.Show(Format("w{} h{}", PAINEL_W, 640) (mostrar ? "" : " NA"))
+        return
+    }
+    WinGetPos , , &rw, &rh, JANELA
+    MonitorGetWorkArea MonitorGetPrimary(), &L, &T, &R, &B
+    x0 := L + ((R - L) - (rw + PAINEL_W)) // 2
+    y0 := T + ((B - T) - rh) // 2
+    movendoJanelas := true
+    WinMove x0, y0, , , JANELA
+    uiGui.Show(Format("x{} y{} w{} h{}", x0 + rw, y0, PAINEL_W, rh - 40) (mostrar ? "" : " NA"))
+    movendoJanelas := false
 }
 
-; ---------------- Funções chamadas pelo HTML ----------------
-class Ponte {
-    Ready()  => (UiPush(true), "")
-    Toggle() => (AlternarMacro(), UiPush(), "")
-    Panic()  => (PararTudo(), UiPush(), "")
-    Fit()    => (AjustarRoblox(true), "")
-    ResetStats() => (ZerarSessao(), UiPush(), "")
-    Record(n)    => (IniciarGravacao(Integer(n)), UiPush(), "")
-    StopRecord() => (PararGravacao(), UiPush(), "")
-    DeleteRoute(n) {
-        try FileDelete PASTA_ROTAS "\fase" Integer(n) ".txt"
-        Log("Rota da fase " n " apagada", "warn")
-        UiPush()
-        return ""
-    }
-    SaveConfig(cartas, lado, andar, espera, intervalo) {
-        SalvarConfig(cartas, lado, andar, espera, intervalo)
-        return ""
-    }
-    Diag() => TextoDiag()
+; Quando o painel é arrastado, a janela do Roblox vai junto (colada à esquerda)
+AoMoverPainel(wParam, lParam, msg, hwnd) {
+    global movendoJanelas
+    if !uiGui || hwnd != uiGui.Hwnd || movendoJanelas || !WinExist(JANELA)
+        return
+    if WinGetMinMax(uiGui.Hwnd) != 0
+        return
+    movendoJanelas := true
+    WinGetPos &px, &py, , , uiGui.Hwnd
+    WinGetPos , , &rw, , JANELA
+    try WinMove px - rw, py, , , JANELA
+    movendoJanelas := false
+}
+
+; ---------------- HTML -> AHK (postMessage "cmd<US>arg1<US>arg2...") ----------------
+OnUiMsg(sender, args) {
+    try {
+        p := StrSplit(args.TryGetWebMessageAsString(), Chr(31))
+        cmd := p.RemoveAt(1)
+        switch cmd {
+            case "Ready":      UiPush(true)
+            case "Toggle":     AlternarMacro()
+            case "Panic":      PararTudo()
+            case "Fit":        AjustarRoblox(true)
+            case "ResetStats": ZerarSessao()
+            case "Record":     IniciarGravacao(Integer(p[1]))
+            case "StopRecord": PararGravacao()
+            case "DeleteRoute":
+                try FileDelete PASTA_ROTAS "\fase" Integer(p[1]) ".txt"
+                Log("Rota da fase " p[1] " apagada", "warn")
+            case "SaveConfig": SalvarConfig(p[1], p[2], p[3], p[4], p[5])
+            case "Diag":       UiJs(Map("diag", TextoDiag()))
+        }
+        if cmd != "Ready"
+            UiPush()
+    } catch as e
+        Log("Erro no painel: " e.Message, "err")
 }
 
 ; ---------------- AHK -> HTML ----------------

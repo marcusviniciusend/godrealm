@@ -181,9 +181,9 @@
 <div class="toast" id="toast"></div>
 
 <script>
-// ---- ponte com o AutoHotkey (window.chrome.webview.hostObjects) ----
-const AHK = window.chrome?.webview?.hostObjects?.sync?.ahk;
-function call(fn, ...a){ try{ return AHK ? AHK[fn](...a) : mock(fn, ...a) }catch(e){ log('Erro: '+e,'err') } }
+// ---- ponte com o AutoHotkey (window.chrome.webview.postMessage) ----
+const WV = window.chrome?.webview;
+function call(fn, ...a){ try{ WV ? WV.postMessage([fn, ...a].join('\x1f')) : mock(fn, ...a) }catch(e){ log('Erro: '+e,'err') } }
 
 let cfg = {cartas:[], lado:'d', andar:2800, espera:15, intervalo:400};
 const $ = id => document.getElementById(id);
@@ -227,7 +227,7 @@ function saveCfg(){
   cfg.lado=$('cLado').value; cfg.andar=+$('cAndar').value||2800; cfg.espera=+$('cEspera').value||15; cfg.intervalo=+$('cIntervalo').value||400;
   call('SaveConfig', cfg.cartas.join('|'), cfg.lado, cfg.andar, cfg.espera, cfg.intervalo); toast('Configurações salvas');
 }
-function diag(){ $('diag').textContent='Lendo...'; setTimeout(()=>{ $('diag').textContent=call('Diag')||'(vazio)' },30) }
+function diag(){ $('diag').textContent='Lendo...'; call('Diag') }
 
 // ---- rotas ----
 let rotas=[false,false,false], gravando=0;
@@ -250,6 +250,7 @@ const fmt = s => { s=Math.floor(s); return `${Math.floor(s/3600)}:${String(Math.
 window.gr = {
   push(st){
     if(st.cfg){ cfg=st.cfg; fillCfg() }
+    if('diag' in st) $('diag').textContent = st.diag || '(vazio)';
     if(st.log) st.log.forEach(l=>log(l.m, l.c, l.t));
     if('status' in st){
       const p=$('pill'); p.className='pill '+({on:'on',rec:'rec',paused:'paused'}[st.status]||'');
@@ -265,8 +266,8 @@ window.gr = {
 };
 
 // ---- modo prévia (fora do AHK) ----
-function mock(fn){ if(fn==='Diag') return 'TITULO:\nraid - fase 2\n\nPROMPT:\ne abrir\n\nDPS:\n1.57k dps'; toast(fn) }
-if(AHK){ call('Ready') } else {
+function mock(fn){ if(fn==='Diag') return gr.push({diag:'TITULO:\nraid - fase 2\n\nPROMPT:\ne abrir\n\nDPS:\n1.57k dps'}); toast(fn) }
+if(WV){ call('Ready') } else {
   gr.push({status:'on', raids:7, tempo:1520, baus:12, compras:2, fase:'Fase 2', carta:'Sobrecarga', roblox:'800x600 ✓',
     rotas:[true,true,false], cfg:{cartas:['sobrecarga','furia elemental','mata-gigantes','conjuracao rapida','feridas graves','segundo folego','triagem','remendar','segurar a linha'],lado:'d',andar:2800,espera:15,intervalo:400},
     log:[{t:'17:20:01',m:'Roblox ajustado: 800x600'},{t:'17:20:03',m:'Macro ON',c:'good'},{t:'17:20:05',m:'Rota da fase 1'},

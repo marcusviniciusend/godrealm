@@ -49,7 +49,7 @@ ESPERA_BAUS_S   := 15      ; tempo para abrir baús antes de "Tentar de novo"
 ANDAR_CHEFE_MS := 2800     ; 2-3 s até o boss
 ; Tamanho do Roblox (ajustado ao abrir o macro e no F5)
 ROBLOX_W := 800, ROBLOX_H := 600   ; área interna (sem barra de título)
-ROBLOX_X := 0,   ROBLOX_Y := 0     ; posição na tela
+; Roblox + painel ficam centralizados juntos; arrastar o painel leva o Roblox junto
 
 ; Rotas das fases 1-3 (gravadas com F3)
 R_TITULO := [0.38, 0.00, 0.24, 0.07]  ; "Raid - Fase X"
@@ -372,7 +372,7 @@ AjustarRoblox(avisar := false) {
     ; calcula a borda + barra de título pra deixar a ÁREA INTERNA em ROBLOX_W x ROBLOX_H
     WinGetPos , , &ow, &oh, JANELA
     WinGetClientPos , , &cw, &ch, JANELA
-    WinMove ROBLOX_X, ROBLOX_Y, ROBLOX_W + (ow - cw), ROBLOX_H + (oh - ch), JANELA
+    WinMove , , ROBLOX_W + (ow - cw), ROBLOX_H + (oh - ch), JANELA
     Aviso("Roblox ajustado: " ROBLOX_W "x" ROBLOX_H)
     PosicionarPainel()
     return true
