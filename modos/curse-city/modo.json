@@ -2,7 +2,7 @@
   "nome": "Curse City (Raid)",
   "descricao": "Raid de 4 fases: 3 fases com rota gravada + chefe. Roblox em 800x600.",
   "regioes": {
-    "titulo":   [0.38, 0.00, 0.24, 0.07],
+    "titulo":   [0.40, 0.01, 0.20, 0.045],
     "topo":     [0.25, 0.08, 0.50, 0.20],
     "prompt":   [0.10, 0.45, 0.70, 0.20],
     "centro":   [0.10, 0.12, 0.80, 0.76],

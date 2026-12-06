@@ -92,7 +92,8 @@ class ModoCurseCity extends ModoBase {
 
     ; ---------------- rotas das fases 1–3 ----------------
     FaseAtual() {
-        if RegExMatch(Visao.Ler("titulo"), "fase\s*([123])", &m)
+        ; o OCR às vezes come a palavra "Fase": aceita "raid - fase 3" e "raid - 3"
+        if RegExMatch(Visao.Ler("titulo"), "raid\W*(?:f\w*\s*)?([123])\b", &m)
             return Integer(m[1])
         return 0
     }
