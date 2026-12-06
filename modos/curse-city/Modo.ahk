@@ -31,7 +31,7 @@ class ModoCurseCity extends ModoBase {
         this.Tela("Próxima fase",        () => Visao.Tem("botao_proxima_fase"), () => this.ProximaFase()),
         this.Tela("Após a carta",        () => this.FaltaProximaFase(),      () => this.ProximaFase()),
         this.Tela("Início de fase",      () => this.FaseSemRota(),           () => this.TocarRotaDaFase(), 300),
-        this.Tela("Baú sem chave",       () => this.passosLado < Config.Opcao("max_passos_lado", 12) && Visao.Tem("prompt_comprar_chave"), () => this.PassoLado()),
+        this.Tela("Baú sem chave",       () => this.passosLado < 3 * Config.Opcao("max_passos_lado", 12) && Visao.Tem("prompt_comprar_chave"), () => this.PassoLado()),
         this.Tela("Abrir baú",           () => A_TickCount - this.ultimoBauEm > 2000 && Visao.Tem("prompt_abrir"), () => this.AbrirBau()),
         this.Tela("Ir até os baús",      () => this.DeveProcurarBau(),       () => this.IrAteBaus(), 30),
         this.Tela("Fim da raid",         () => Visao.Tem("raid_completa") || Visao.Tem("painel_concluida"), () => this.FimDaRaid()),
@@ -169,11 +169,21 @@ class ModoCurseCity extends ModoBase {
     }
 
     ; ---------------- baús e fim ----------------
+    ; Baú Grande sem chave na frente: o baú comum está ao lado, mas o lado
+    ; muda com o spawn. Tenta primeiro o lado preferido; se não achar,
+    ; volta e tenta o outro (o dobro de passos, pra passar do ponto inicial).
     PassoLado() {
+        max := Config.Opcao("max_passos_lado", 12)
+        pref := Config.Opcao("tecla_lado", "d"), outro := pref = "d" ? "a" : "d"
         if this.passosLado = 0
-            Logger.Aviso("Baú Grande sem chave — andando para o lado")
-        Entrada.Tecla(Config.Opcao("tecla_lado", "d"), Config.Opcao("passo_lado_ms", 150))
+            Logger.Aviso("Baú Grande sem chave — procurando o baú comum ao lado")
+        if this.passosLado = max
+            Logger.Info("Baú comum não está à " (pref = "d" ? "direita" : "esquerda") " — tentando o outro lado")
+        Entrada.Tecla(this.passosLado < max ? pref : outro, Config.Opcao("passo_lado_ms", 150))
         this.passosLado++
+        Sleep 120
+        if this.passosLado >= 3 * max
+            Logger.Aviso("Não achei o baú comum dos dois lados")
     }
 
     ; Chefe morto = barra de vida sumiu e continua sumida por alguns
@@ -192,8 +202,8 @@ class ModoCurseCity extends ModoBase {
         ; já abriu um baú: missão cumprida, não sai andando
         if this.ultimoBauEm
             return false
-        ; rota 'bau' já tocou: confia nela (sem passos extras); sem rota, até o limite de passos
-        if this.bauFeito && (Gravador.Existe("bau") || this.passosFrente >= Config.Opcao("max_passos_frente", 15))
+        ; depois da rota 'bau' (ou sem ela) ainda pode dar passos curtos, até o limite
+        if this.bauFeito && this.passosFrente >= Config.Opcao("max_passos_frente", 15)
             return false
         if !Visao.Tem("titulo_chefe") || Visao.Tem("prompt_abrir") || Visao.Tem("prompt_comprar_chave")
             return false
