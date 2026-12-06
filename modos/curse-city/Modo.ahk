@@ -16,7 +16,7 @@ class ModoCurseCity extends ModoBase {
     AoIniciar() {
         this.fimRaidEm := 0, this.ultimoBauEm := 0, this.passosLado := 0
         this.andouChefe := false, this.rotasFeitas := Map()
-        this.passosFrente := 0, this.semChefe := 0
+        this.passosFrente := 0, this.semChefe := 0, this.cartaEm := 0
     }
 
     ; ordem = prioridade (a primeira tela detectada é a que age)
@@ -27,6 +27,7 @@ class ModoCurseCity extends ModoBase {
         this.Tela("Escolha de carta",    () => Visao.Tem("escolha_carta"),   () => this.EscolherCarta()),
         this.Tela("Itens obtidos",       () => Visao.Tem("itens_obtidos"),   () => Visao.Clicar("itens_obtidos")),
         this.Tela("Próxima fase",        () => Visao.Tem("botao_proxima_fase"), () => this.ProximaFase()),
+        this.Tela("Após a carta",        () => this.FaltaProximaFase(),      () => this.ProximaFase()),
         this.Tela("Início de fase",      () => this.FaseSemRota(),           () => this.TocarRotaDaFase(), 300),
         this.Tela("Baú sem chave",       () => this.passosLado < Config.Opcao("max_passos_lado", 12) && Visao.Tem("prompt_comprar_chave"), () => this.PassoLado()),
         this.Tela("Abrir baú",           () => A_TickCount - this.ultimoBauEm > 2000 && Visao.Tem("prompt_abrir"), () => this.AbrirBau()),
@@ -83,13 +84,27 @@ class ModoCurseCity extends ModoBase {
         Entrada.ClicarFrac(r[1] + r[3] / 2, r[2] + r[4] / 2)
         Sessao.carta := StrTitle(nome)
         Logger.Info("Carta: " StrTitle(nome))
-        Sleep 400
+        ; escolha de carta = fim da fase atual: a rota dela não deve tocar de novo
+        if (n := this.FaseAtual())
+            this.rotasFeitas[n] := true
+        this.cartaEm := A_TickCount
+        ; espera a tela de cartas sumir (evita clicar várias vezes)
+        Loop 10 {
+            Sleep 200
+            Visao.NovoQuadro()
+            if !Visao.Tem("escolha_carta")
+                break
+        }
     }
+
+    ; depois da carta vem "Próxima Fase"; se o detector não achar o botão
+    ; em 1,5 s, clica na posição fixa dele
+    FaltaProximaFase() => this.cartaEm && A_TickCount - this.cartaEm > 1500
 
     ProximaFase() {
         Visao.Clicar("botao_proxima_fase")
-        this.andouChefe := false
-        Sleep 500
+        this.andouChefe := false, this.cartaEm := 0
+        Sleep 800
     }
 
     ; ---------------- rotas das fases 1–3 ----------------
