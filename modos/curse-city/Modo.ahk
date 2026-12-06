@@ -189,7 +189,11 @@ class ModoCurseCity extends ModoBase {
     }
 
     DeveProcurarBau() {
-        if this.bauFeito && this.passosFrente >= Config.Opcao("max_passos_frente", 15)
+        ; já abriu um baú: missão cumprida, não sai andando
+        if this.ultimoBauEm
+            return false
+        ; rota 'bau' já tocou: confia nela (sem passos extras); sem rota, até o limite de passos
+        if this.bauFeito && (Gravador.Existe("bau") || this.passosFrente >= Config.Opcao("max_passos_frente", 15))
             return false
         if !Visao.Tem("titulo_chefe") || Visao.Tem("prompt_abrir") || Visao.Tem("prompt_comprar_chave")
             return false
