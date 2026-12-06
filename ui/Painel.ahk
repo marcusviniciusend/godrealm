@@ -74,6 +74,9 @@ class Painel {
                 case "reset":        Sessao.Zerar(), Logger.Info("Sessão zerada")
                 case "record":       Gravador.Iniciar(a[1])
                 case "stopRecord":   Gravador.Parar()
+                case "markFight":
+                    if Gravador.Gravando
+                        Gravador.Marcar("esperar", "-"), Janela.Ativar()   ; devolve o foco pra continuar andando
                 case "deleteRoute":  Gravador.Apagar(a[1])
                 case "setMode":      GodRealm.TrocarModo(a[1])
                 case "saveOptions":  this._SalvarOpcoes(a[1])

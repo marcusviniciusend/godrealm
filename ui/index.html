@@ -94,6 +94,9 @@
     border-radius:8px;padding:6px 8px;width:100%;height:70px;resize:vertical}
   .banner{background:#3b2a08;border:1px solid #78350f;color:#fcd34d;border-radius:9px;padding:8px 10px;margin-bottom:10px;font-size:12px}
   .stat.t b{font-size:14px;padding-top:5px}
+  .recbar{display:none;grid-template-columns:1fr 1fr;gap:8px;padding:8px 14px 0}
+  .recbar.show{display:grid} .recbar small{opacity:.7;font-weight:400}
+  .recbar .primary{background:#dc2626;border-color:#dc2626} .recbar .primary:hover{background:#ef4444}
 </style>
 </head>
 <body>
@@ -107,6 +110,10 @@
   <button class="primary" id="btnStart" onclick="call('toggle')">▶ Start</button>
   <button onclick="call('fit')" title="Ajustar Roblox 800x600">⤢ Ajustar</button>
   <button class="danger" onclick="call('stop')" title="Para tudo e solta as teclas">■ Stop</button>
+</div>
+<div class="recbar" id="recbar">
+  <button class="primary" onclick="call('markFight')">⚑ Ponto de luta <small>(F4)</small></button>
+  <button class="danger" onclick="call('stopRecord')">■ Parar gravação <small>(F3)</small></button>
 </div>
 <div class="keys">
   <span><kbd>F1</kbd>start/pause</span><span><kbd>F2</kbd>diag</span><span><kbd>F3</kbd>gravar rota</span>
@@ -309,7 +316,7 @@ window.gr = { push(st){
     $('sBaus').textContent=s.baus; $('sCompras').textContent=s.compras; $('sTravas').textContent=s.travas;
     $('sTela').textContent=s.tela||'–'; $('sFase').textContent=s.fase||'–'; $('sCarta').textContent=s.carta||'–' }
   if(st.roblox) $('sRoblox').textContent=st.roblox;
-  if(st.rotas){ rotas=st.rotas; gravando=st.gravando||''; renderRoutes() }
+  if(st.rotas){ rotas=st.rotas; gravando=st.gravando||''; renderRoutes(); $('recbar').classList.toggle('show', !!gravando) }
 }};
 $('modeSel').onchange = e => call('setMode', e.target.value);
 
