@@ -37,6 +37,7 @@
     "tecla_frente": "w",
     "passo_frente_ms": 250,
     "max_passos_frente": 15,
+    "chefe_morto_s": 3,
     "passo_lado_ms": 150,
     "max_passos_lado": 12,
     "espera_baus_s": 8,

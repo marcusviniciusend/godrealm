@@ -11,12 +11,14 @@ class ModoCurseCity extends ModoBase {
     static Id := "curse-city"
     static Nome := "Curse City (Raid)"
 
-    Rotas() => ["fase1", "fase2", "fase3"]
+    ; "bau" = do lugar da luta com o chefe até os baús (grave com o chefe morto)
+    Rotas() => ["fase1", "fase2", "fase3", "bau"]
 
     AoIniciar() {
         this.fimRaidEm := 0, this.ultimoBauEm := 0, this.passosLado := 0
         this.andouChefe := false, this.rotasFeitas := Map()
-        this.passosFrente := 0, this.semChefe := 0, this.cartaEm := 0
+        this.passosFrente := 0, this.cartaEm := 0
+        this.semChefeDesde := 0, this.viuChefe := false, this.bauFeito := false
     }
 
     ; ordem = prioridade (a primeira tela detectada é a que age)
@@ -31,7 +33,7 @@ class ModoCurseCity extends ModoBase {
         this.Tela("Início de fase",      () => this.FaseSemRota(),           () => this.TocarRotaDaFase(), 300),
         this.Tela("Baú sem chave",       () => this.passosLado < Config.Opcao("max_passos_lado", 12) && Visao.Tem("prompt_comprar_chave"), () => this.PassoLado()),
         this.Tela("Abrir baú",           () => A_TickCount - this.ultimoBauEm > 2000 && Visao.Tem("prompt_abrir"), () => this.AbrirBau()),
-        this.Tela("Procurar baú",        () => this.DeveProcurarBau(),       () => this.PassoFrente(), 20),
+        this.Tela("Ir até os baús",      () => this.DeveProcurarBau(),       () => this.IrAteBaus(), 30),
         this.Tela("Fim da raid",         () => Visao.Tem("raid_completa") || Visao.Tem("painel_concluida"), () => this.FimDaRaid()),
         this.Tela("Chefe",               () => !this.andouChefe && Visao.Tem("titulo_chefe") && Visao.Tem("chefe_vivo"), () => this.AndarAteChefe()),
     ]
@@ -174,29 +176,44 @@ class ModoCurseCity extends ModoBase {
         this.passosLado++
     }
 
-    ; Depois do chefe morrer os baús aparecem num ponto fixo à frente.
-    ; Anda em passos curtos até o prompt do baú aparecer.
-    DeveProcurarBau() {
-        ; não depende de ter andado até o chefe: funciona mesmo se o macro
-        ; for ligado com o chefe já derrotado
-        if this.passosFrente >= Config.Opcao("max_passos_frente", 15)
+    ; Chefe morto = barra de vida sumiu e continua sumida por alguns
+    ; segundos (uma leitura falha do OCR não conta como morte).
+    ChefeMorto() {
+        if Visao.Tem("chefe_vivo") {
+            this.viuChefe := true, this.semChefeDesde := 0
             return false
-        if !Visao.Tem("titulo_chefe")
-            return false
-        ; chefe morto confirmado em 3 leituras seguidas (evita falha momentânea do OCR)
-        this.semChefe := Visao.Tem("chefe_vivo") ? 0 : this.semChefe + 1
-        if this.semChefe < 3
-            return false
-        return !Visao.Tem("prompt_abrir") && !Visao.Tem("prompt_comprar_chave")
+        }
+        if !this.semChefeDesde
+            this.semChefeDesde := A_TickCount
+        return (A_TickCount - this.semChefeDesde) / 1000 >= Config.Opcao("chefe_morto_s", 3)
     }
 
-    PassoFrente() {
-        if this.passosFrente = 0
-            Logger.Info("Chefe derrotado — indo até os baús")
+    DeveProcurarBau() {
+        if this.bauFeito && this.passosFrente >= Config.Opcao("max_passos_frente", 15)
+            return false
+        if !Visao.Tem("titulo_chefe") || Visao.Tem("prompt_abrir") || Visao.Tem("prompt_comprar_chave")
+            return false
+        return this.ChefeMorto()
+    }
+
+    ; 1º: rota gravada "bau" (exata). Sem ela: passos curtos para frente.
+    IrAteBaus() {
+        if !this.bauFeito {
+            this.bauFeito := true
+            if Gravador.Existe("bau") {
+                Logger.Info("Chefe derrotado — rota até os baús")
+                Gravador.Tocar("bau", () => 0)
+                return
+            }
+            Logger.Info("Chefe derrotado — sem rota 'bau', andando para frente (grave a rota 'bau' para mais precisão)")
+        }
+        if this.passosFrente >= Config.Opcao("max_passos_frente", 15)
+            return
         Entrada.Tecla(Config.Opcao("tecla_frente", "w"), Config.Opcao("passo_frente_ms", 250))
         this.passosFrente++
+        Sleep 250                   ; dá tempo do prompt aparecer antes do próximo passo
         if this.passosFrente >= Config.Opcao("max_passos_frente", 15)
-            Logger.Aviso("Não encontrei os baús andando para frente — ajuste 'Passos até o baú' nas opções")
+            Logger.Aviso("Não encontrei os baús — grave a rota 'bau' na aba Rotas")
     }
 
     AbrirBau() {
