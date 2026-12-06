@@ -85,8 +85,12 @@ F12:: ExitApp
 ; ======================== LOOP ==============================
 Ciclo() {
     global fimRaidEm, andouChefe, passosLado, ultimoBauEm
-    if !WinActive(JANELA)
+    if !WinExist(JANELA)
         return
+    if !WinActive(JANELA) {          ; ex.: clicou no painel -> devolve o foco ao Roblox
+        try WinActivate JANELA
+        Sleep 120
+    }
 
     centro := Ler(R_CENTRO)
 
