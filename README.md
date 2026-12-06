@@ -26,7 +26,7 @@ As configurações ficam em `config.ini`. O painel usa o WebView2, que já vem n
 - Windows 10/11
 - [AutoHotkey v2](https://www.autohotkey.com/)
 - **AutoHotkey 64-bit**
-- A biblioteca [Descolada/OCR](https://github.com/Descolada/OCR): baixe o `OCR.ahk` e coloque em `lib/OCR.ahk`
+- As bibliotecas [Descolada/OCR](https://github.com/Descolada/OCR) e [thqby/ahk2_lib](https://github.com/thqby/ahk2_lib) (MIT) já vêm em `lib/`
 - Roblox em **tela cheia 1920x1080**. Em outra resolução, ajuste as regiões.
 
 ## Uso
@@ -48,8 +48,6 @@ As configurações ficam no topo do `macro.ahk`:
 - `CENTRO`: região onde a tela de compra aparece.
 - `BLOQ_PROMPT` / `BLOQ_TELA`: palavras que acionam as travas. Acrescente aqui as variações que o OCR ler errado (por exemplo, "cornprar").
 - `BOTOES_SAIR`: textos dos botões usados para sair da tela de compra.
-
-Se o clique em "Cancelar" cair no lugar errado, a sua versão do OCR provavelmente devolve as coordenadas relativas à região. Nesse caso, some `CENTRO[1]`/`CENTRO[2]` no `Click` dentro de `SairDaCompra()`.
 
 ## Gravando as rotas (fases 1 a 3)
 
