@@ -30,7 +30,7 @@ class ModoCurseCity extends ModoBase {
         this.Tela("Baú sem chave",       () => this.passosLado < Config.Opcao("max_passos_lado", 12) && Visao.Tem("prompt_comprar_chave"), () => this.PassoLado()),
         this.Tela("Abrir baú",           () => A_TickCount - this.ultimoBauEm > 2000 && Visao.Tem("prompt_abrir"), () => this.AbrirBau()),
         this.Tela("Fim da raid",         () => Visao.Tem("raid_completa") || Visao.Tem("painel_concluida"), () => this.FimDaRaid()),
-        this.Tela("Chefe",               () => !this.andouChefe && Visao.Tem("titulo_chefe"), () => this.AndarAteChefe()),
+        this.Tela("Chefe",               () => !this.andouChefe && Visao.Tem("titulo_chefe") && Visao.Tem("chefe_vivo"), () => this.AndarAteChefe()),
     ]
 
     ; ----------------------------------------------------------
@@ -165,6 +165,8 @@ class ModoCurseCity extends ModoBase {
         }
     }
 
+    ; só anda se o chefe ainda estiver vivo (barra de vida no topo);
+    ; com o chefe morto os baús já estão perto e andar afastaria deles
     AndarAteChefe() {
         Janela.Ativar()
         Entrada.Apertar("w")

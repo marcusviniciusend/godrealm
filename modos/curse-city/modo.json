@@ -25,6 +25,7 @@
     "painel_concluida":       { "regiao": "centro", "padrao": "", "err": [0.1, 0.1], "ocr": ["raid conclu"] },
     "botao_tentar":           { "regiao": "topo",   "padrao": "", "err": [0.1, 0.1], "ocr": ["tentar de novo"], "clique": [0.485, 0.17] },
     "botao_tentar_painel":    { "regiao": "centro", "padrao": "", "err": [0.1, 0.1], "ocr": [], "clique": [0.45, 0.71] },
+    "chefe_vivo":             { "regiao": "topo",   "padrao": "", "err": [0.1, 0.1], "ocr": ["curse king", "199k", "140k"] },
     "titulo_chefe":           { "regiao": "titulo", "padrao": "", "err": [0.1, 0.1], "ocr": ["chefe"] },
     "dps_zero":               { "regiao": "dps",    "padrao": "", "err": [0.1, 0.1], "ocr": [] }
   },
