@@ -1,58 +1,70 @@
 # GodRealm
 
-Macro de raid (Curse City) para Roblox, por **margod**.
+Automação de raids no Roblox em AutoHotkey v2, feita por **margod**. O primeiro modo é a raid **Curse City**.
 
-Macro pessoal em AutoHotkey v2 para raids no Roblox. Ele aperta **E** em loop e usa OCR (o OCR nativo do Windows) como trava de segurança:
+O GodRealm detecta em que tela do jogo você está (fase, escolha de carta, baú, fim da raid…) e age de acordo: repete as rotas gravadas, escolhe as cartas pela sua prioridade, abre os baús e reinicia a raid. A **trava de compra** está sempre ativa: o macro nunca clica em "Comprar". Se uma tela de compra abrir, ele fecha e registra no log.
 
-- **Não aperta E** se o prompt na tela falar em "comprar" ou "chave", por exemplo no Baú Grande sem chave.
-- **Se uma tela de compra abrir**, procura o botão Cancelar/Fechar e clica nele (o plano B é o Esc), depois **pausa o macro** e dá um bipe.
+## Instalação
 
-> O uso foi liberado pela administração do jogo. O macro só lê a tela e simula teclas, sem injetar nada no cliente.
+1. Instale o [AutoHotkey v2](https://www.autohotkey.com/) (64 bits): `winget install AutoHotkey.AutoHotkey`.
+2. Clone o repositório:
+   ```
+   git clone https://github.com/marcusviniciusend/godrealm C:\dev\godrealm
+   ```
+3. **Recomendado:** baixe o [FindText](https://www.autohotkey.com/boards/viewtopic.php?f=83&t=116471) (botão *Download* do primeiro post) e salve como `lib\FindText.ahk`. Sem ele, tudo funciona só com OCR.
+4. Abra o Roblox e rode o **`GodRealm.ahk`**.
+
+## Teclas
+
+| Tecla | Ação |
+|---|---|
+| F1 | Start/Pause |
+| F2 | Diagnóstico (o que ele está vendo) |
+| F3 | Gravar/parar uma rota |
+| F4 | Durante a gravação: marca um ponto de luta |
+| F5 | Ajustar o Roblox (800x600) |
+| F12 | Sair |
 
 ## Painel
 
-Ao abrir o `macro.ahk`, o Roblox é ajustado para 800x600 e o painel **GodRealm** abre colado à direita dele. O painel tem as abas:
+- **Main:** sessão (raids, raids/hora, baús, compras barradas, travamentos), tela atual e log.
+- **Rotas:** grava ou apaga as rotas do modo.
+- **Opções:** opções do modo, como a prioridade de cartas e os tempos. Ficam salvas em `config\usuario.json`.
+- **Visão:** captura padrões do FindText e testa cada detector.
+- **Diag:** o que cada detector e cada região estão lendo.
 
-- **Main:** Start/Pause/Stop, sessão (raids, raids/hora, tempo, baús, compras barradas, fase, última carta) e log de atividade.
-- **Cartas:** prioridade com ↑ ↓ ✕ para reordenar, mais o campo para adicionar cartas.
-- **Rotas:** grava ou apaga a rota das fases 1 a 3, mais o tempo até o chefe.
-- **Config:** lado do baú comum, espera antes de "Tentar de novo" e intervalo do OCR.
-- **Diag:** o que o OCR está lendo em cada região.
+## Estrutura
 
-As configurações ficam em `config.ini`. O painel usa o WebView2, que já vem no Windows 10/11, com a biblioteca de [thqby/ahk2_lib](https://github.com/thqby/ahk2_lib) (MIT), já incluída em `lib/`. Se o painel falhar ao abrir, o macro continua funcionando pelas teclas.
+```
+GodRealm.ahk        ponto de entrada + teclas
+core/               Motor (estados), Config, Logger, Sessao, Gravador, Janela
+vision/Visao.ahk    detectores por nome: FindText → OCR → clique fixo
+input/Entrada.ahk   teclado e mouse (foco, tempos, soltar tudo)
+modos/<id>/         Modo.ahk (telas e ações) + modo.json (regiões, detectores, opções) + rotas/
+ui/                 painel (WebView2): Painel.ahk + index.html
+lib/                bibliotecas de terceiros (MIT): OCR, JSON, WebView2
+logs/               log diário + prints automáticos quando algo dá errado
+```
 
-## Requisitos
+### Como funciona
 
-- Windows 10/11
-- [AutoHotkey v2](https://www.autohotkey.com/)
-- **AutoHotkey 64-bit**
-- As bibliotecas [Descolada/OCR](https://github.com/Descolada/OCR) e [thqby/ahk2_lib](https://github.com/thqby/ahk2_lib) (MIT) já vêm em `lib/`
-- Roblox em **tela cheia 1920x1080**. Em outra resolução, ajuste as regiões.
+A cada ciclo, o **Motor** percorre as *telas* do modo ativo em ordem de prioridade. Cada tela tem um `detectar` e um `agir`, e a primeira que for detectada executa a sua ação. Se o macro ficar preso na mesma tela por mais que `trava_seg`, o Motor chama `Recuperar()` do modo, salva um print em `logs\shots` e, depois de 3 travamentos seguidos, pausa.
 
-## Uso
+A **Visão** responde perguntas por nome, como `Visao.Tem("tela_compra")`. Cada detector, definido no `modo.json`, tenta nesta ordem:
+1. um **padrão FindText** (rápido e exato);
+2. **palavras via OCR** numa região;
+3. uma **posição fixa** pra clicar, quando é um botão.
 
-| Tecla | Ação |
-|-------|------|
-| F1  | Liga/desliga |
-| F2  | Mostra o que o OCR está lendo (calibração) |
-| F5  | Reajusta o tamanho do Roblox (também é feito ao abrir o macro) |
-| F3  | Grava/para a rota de uma fase (1-3) |
-| F4  | Durante a gravação: marca "esperar inimigos" |
-| F12 | Fecha o macro |
+Assim, dá pra começar só com OCR e ir trocando por padrões FindText, um detector por vez, pela aba Visão.
 
-## Calibração
+### Criando um modo novo
 
-As configurações ficam no topo do `macro.ahk`:
+1. Copie `modos\curse-city` para `modos\<novo-id>`.
+2. No `Modo.ahk`, renomeie a classe e troque `Id`/`Nome`. Depois ajuste `Telas()` e as ações.
+3. No `modo.json`, ajuste as regiões (frações da janela de 800x600), os detectores, as opções e o `opcoes_ui` (o painel monta os campos sozinho).
+4. Em `modos\_modos.ahk`, adicione `#Include <novo-id>\Modo.ahk` e `Modos.Registrar(SuaClasse)`.
 
-- `PROMPT`: região onde aparece o "E ...". Os nomes dos personagens podem sobrepor o texto, então use o F2 e ajuste.
-- `CENTRO`: região onde a tela de compra aparece.
-- `BLOQ_PROMPT` / `BLOQ_TELA`: palavras que acionam as travas. Acrescente aqui as variações que o OCR ler errado (por exemplo, "cornprar").
-- `BOTOES_SAIR`: textos dos botões usados para sair da tela de compra.
+## Licenças
 
-## Gravando as rotas (fases 1 a 3)
-
-1. Com o macro desligado, no **início** da fase, aperte **F3** e confirme o número da fase.
-2. Faça o caminho normalmente com W/A/S/D. Sempre que **parar para lutar**, aperte **F4**: na reprodução, o macro espera o DPS subir e voltar a 0 antes de seguir.
-3. No fim da fase, aperte **F3** de novo. A rota fica salva em `rotas/faseN.txt`.
-
-Depois disso, ligue o macro (F1) no início de uma fase ou na tela de fim de raid.
+- [Descolada/OCR](https://github.com/Descolada/OCR) e [thqby/ahk2_lib](https://github.com/thqby/ahk2_lib) (JSON, WebView2, ComVar, Promise): MIT, incluídos em `lib/`.
+- O FindText (FeiYue) não é distribuído aqui. Cada usuário baixa o seu.

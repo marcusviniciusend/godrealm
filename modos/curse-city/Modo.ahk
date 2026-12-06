@@ -1,0 +1,185 @@
+; ============================================================
+;  modos/curse-city/Modo.ahk — Raid Curse City (4 fases)
+;
+;  Fases 1–3: mesmo mapa, rota gravada (fase1/fase2/fase3), escolha
+;  de carta e "Próxima Fase" no fim de cada uma.
+;  Fase 4 (Chefe): anda reto até o boss, abre os baús e reinicia.
+;  Regiões, detectores e opções ficam em modo.json.
+; ============================================================
+
+class ModoCurseCity extends ModoBase {
+    static Id := "curse-city"
+    static Nome := "Curse City (Raid)"
+
+    Rotas() => ["fase1", "fase2", "fase3"]
+
+    AoIniciar() {
+        this.fimRaidEm := 0, this.ultimoBauEm := 0, this.passosLado := 0
+        this.andouChefe := false, this.rotasFeitas := Map()
+    }
+
+    ; ordem = prioridade (a primeira tela detectada é a que age)
+    Telas() => [
+        this.Tela("Tela de compra",      () => Visao.Tem("tela_compra"),     () => this.SairDaCompra(), 15),
+        this.Tela("Menu do Roblox",      () => Visao.Tem("menu_roblox"),     () => Entrada.Tecla("Esc")),
+        this.Tela("Confirmar reinício",  () => Visao.Tem("confirmar_tentar"), () => Visao.Clicar("botao_confirmar_tentar")),
+        this.Tela("Escolha de carta",    () => Visao.Tem("escolha_carta"),   () => this.EscolherCarta()),
+        this.Tela("Itens obtidos",       () => Visao.Tem("itens_obtidos"),   () => Visao.Clicar("itens_obtidos")),
+        this.Tela("Próxima fase",        () => Visao.Tem("botao_proxima_fase"), () => this.ProximaFase()),
+        this.Tela("Início de fase",      () => this.FaseSemRota(),           () => this.TocarRotaDaFase(), 300),
+        this.Tela("Baú sem chave",       () => this.passosLado < Config.Opcao("max_passos_lado", 12) && Visao.Tem("prompt_comprar_chave"), () => this.PassoLado()),
+        this.Tela("Abrir baú",           () => A_TickCount - this.ultimoBauEm > 2000 && Visao.Tem("prompt_abrir"), () => this.AbrirBau()),
+        this.Tela("Fim da raid",         () => Visao.Tem("raid_completa") || Visao.Tem("painel_concluida"), () => this.FimDaRaid()),
+        this.Tela("Chefe",               () => !this.andouChefe && Visao.Tem("titulo_chefe"), () => this.AndarAteChefe()),
+    ]
+
+    ; ----------------------------------------------------------
+    SairDaCompra() {
+        ; nunca clica em "Comprar": só no X; plano B é Esc (+ Esc do menu)
+        Loop 3 {
+            Visao.Clicar("botao_fechar_compra")
+            Sleep 600
+            Visao.NovoQuadro()
+            if !Visao.Tem("tela_compra")
+                break
+            Entrada.Tecla("Esc")
+            Sleep 600
+            Visao.NovoQuadro()
+            if Visao.Tem("menu_roblox") {
+                Entrada.Tecla("Esc")
+                Sleep 400
+                Visao.NovoQuadro()
+            }
+            if !Visao.Tem("tela_compra")
+                break
+        }
+        if Visao.Tem("tela_compra") {
+            GodRealm.Pausar()
+            SoundBeep 1000, 300
+            return Logger.Erro("Não consegui fechar a tela de compra — FECHE MANUALMENTE")
+        }
+        Sessao.compras++
+        Logger.Aviso("Tela de compra fechada")
+    }
+
+    EscolherCarta() {
+        e := Visao.Ler("carta_e"), d := Visao.Ler("carta_d")
+        for nome in ComoLista(Config.Opcao("cartas", []))
+            for lado in [["e", e], ["d", d]]
+                if InStr(lado[2], Normalizar(nome))
+                    return this._ClicarCarta(lado[1], nome)
+        ehDano := (t) => (InStr(t, "dano") || InStr(t, "damage")) && !InStr(t, "recebe") && !InStr(t, "taken")
+        if ehDano(e)
+            return this._ClicarCarta("e", "dano (fora da lista)")
+        if ehDano(d)
+            return this._ClicarCarta("d", "dano (fora da lista)")
+        this._ClicarCarta("e", "esquerda (padrão)")
+    }
+
+    _ClicarCarta(lado, nome) {
+        r := Config.Regiao("carta_" lado)
+        Entrada.ClicarFrac(r[1] + r[3] / 2, r[2] + r[4] / 2)
+        Sessao.carta := StrTitle(nome)
+        Logger.Info("Carta: " StrTitle(nome))
+        Sleep 400
+    }
+
+    ProximaFase() {
+        Visao.Clicar("botao_proxima_fase")
+        this.andouChefe := false
+        Sleep 500
+    }
+
+    ; ---------------- rotas das fases 1–3 ----------------
+    FaseAtual() {
+        if RegExMatch(Visao.Ler("titulo"), "fase\s*([123])", &m)
+            return Integer(m[1])
+        return 0
+    }
+
+    FaseSemRota() {
+        n := this.FaseAtual()
+        if n
+            Sessao.fase := "Fase " n
+        else if Visao.Tem("titulo_chefe")
+            Sessao.fase := "Chefe"
+        return n && !this.rotasFeitas.Has(n)
+    }
+
+    TocarRotaDaFase() {
+        n := this.FaseAtual()
+        this.rotasFeitas[n] := true
+        Gravador.Tocar("fase" n, () => this.EsperarLuta())
+    }
+
+    EsperarLuta() {
+        ini := A_TickCount   ; 1) luta começar (DPS > 0)
+        while GodRealm.Ativo && this.DpsZero() && A_TickCount - ini < Config.Opcao("dps_inicio_timeout_s", 8) * 1000
+            Sleep 300
+        ini := A_TickCount, zeros := 0   ; 2) grupo morrer (DPS = 0 estável)
+        while GodRealm.Ativo && A_TickCount - ini < Config.Opcao("dps_fim_timeout_s", 90) * 1000 {
+            zeros := this.DpsZero() ? zeros + 1 : 0
+            if zeros >= 3
+                break
+            Sleep 400
+        }
+    }
+
+    DpsZero() {
+        Visao.NovoQuadro()
+        if MapGet(Config.Detector("dps_zero"), "padrao", "") != "" && Visao.TemFindText
+            return Visao.Tem("dps_zero")
+        t := Visao.Ler("dps")
+        return !InStr(t, "dps") || RegExMatch(t, "(^|[^\d.,k])[0o]\s*dps")
+    }
+
+    ; ---------------- baús e fim ----------------
+    PassoLado() {
+        if this.passosLado = 0
+            Logger.Aviso("Baú Grande sem chave — andando para o lado")
+        Entrada.Tecla(Config.Opcao("tecla_lado", "d"), Config.Opcao("passo_lado_ms", 150))
+        this.passosLado++
+    }
+
+    AbrirBau() {
+        Entrada.Tecla("e")
+        this.passosLado := 0, this.ultimoBauEm := A_TickCount
+        Sessao.baus++
+        Logger.Ok("Baú aberto")
+        Sleep 300
+    }
+
+    FimDaRaid() {
+        if !this.fimRaidEm
+            this.fimRaidEm := A_TickCount
+        aposBau := this.ultimoBauEm && A_TickCount - this.ultimoBauEm >= Config.Opcao("apos_bau_ms", 1500)
+        limite := (A_TickCount - this.fimRaidEm) / 1000 >= Config.Opcao("espera_baus_s", 8)
+        if !(aposBau || limite)
+            return
+        if Visao.Tem("painel_concluida") ? Visao.Clicar("botao_tentar_painel") : Visao.Clicar("botao_tentar") {
+            Sessao.raids++
+            Logger.Ok("Tentar de novo (raid #" Sessao.raids ")")
+            this.AoIniciar()
+            Sleep 800
+        }
+    }
+
+    AndarAteChefe() {
+        Janela.Ativar()
+        Entrada.Apertar("w")
+        Sleep Config.Opcao("andar_chefe_ms", 2800)
+        Entrada.Soltar("w")
+        this.andouChefe := true
+        Logger.Info("Andou até o chefe")
+    }
+
+    Recuperar(tela) {
+        ; preso no fim da raid: força o clique em "Tentar de novo"
+        if tela.nome = "Fim da raid"
+            return Visao.Clicar("botao_tentar")
+        ; preso pedindo chave: desiste dos baús e reinicia
+        if tela.nome = "Baú sem chave"
+            return this.passosLado := 999
+        Entrada.Tecla("Esc")
+    }
+}

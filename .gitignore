@@ -1,4 +1,10 @@
-*.exe
-*.log
+# arquivos pessoais / gerados
+config/
+logs/
 .webview/
-config.ini
+*.tmp
+# FindText (FeiYue) não tem licença explícita: cada usuário baixa o seu
+lib/FindText.ahk
+# rotas gravadas são pessoais (dependem do seu personagem/câmera)
+modos/*/rotas/*.txt
+*.exe

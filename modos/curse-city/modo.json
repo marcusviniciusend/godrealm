@@ -1,0 +1,54 @@
+{
+  "nome": "Curse City (Raid)",
+  "descricao": "Raid de 4 fases: 3 fases com rota gravada + chefe. Roblox em 800x600.",
+  "regioes": {
+    "titulo":   [0.38, 0.00, 0.24, 0.07],
+    "topo":     [0.25, 0.08, 0.50, 0.20],
+    "prompt":   [0.10, 0.45, 0.70, 0.20],
+    "centro":   [0.10, 0.12, 0.80, 0.76],
+    "carta_e":  [0.27, 0.33, 0.22, 0.38],
+    "carta_d":  [0.50, 0.33, 0.22, 0.38],
+    "dps":      [0.00, 0.25, 0.16, 0.32]
+  },
+  "detectores": {
+    "tela_compra":            { "regiao": "centro", "padrao": "", "err": [0.1, 0.1], "ocr": ["comprar robux", "robux e item", "metodo de pagamento", "r$"] },
+    "botao_fechar_compra":    { "regiao": "centro", "padrao": "", "err": [0.1, 0.1], "ocr": [], "clique": [0.745, 0.205] },
+    "menu_roblox":            { "regiao": "centro", "padrao": "", "err": [0.1, 0.1], "ocr": ["regenerar"] },
+    "confirmar_tentar":       { "regiao": "centro", "padrao": "", "err": [0.1, 0.1], "ocr": ["tentar a raid", "recomecara"] },
+    "botao_confirmar_tentar": { "regiao": "centro", "padrao": "", "err": [0.1, 0.1], "ocr": [], "clique": [0.548, 0.575] },
+    "escolha_carta":          { "regiao": "centro", "padrao": "", "err": [0.1, 0.1], "ocr": ["escolha uma carta"] },
+    "itens_obtidos":          { "regiao": "centro", "padrao": "", "err": [0.1, 0.1], "ocr": ["clique para continuar", "items obtained"], "clique": [0.5, 0.65] },
+    "botao_proxima_fase":     { "regiao": "topo",   "padrao": "", "err": [0.1, 0.1], "ocr": ["proxima fase"], "clique": [0.5, 0.25] },
+    "prompt_comprar_chave":   { "regiao": "prompt", "padrao": "", "err": [0.1, 0.1], "ocr": ["comprar chave", "precisa de chave", "comprar"] },
+    "prompt_abrir":           { "regiao": "prompt", "padrao": "", "err": [0.1, 0.1], "ocr": ["abrir"] },
+    "raid_completa":          { "regiao": "topo",   "padrao": "", "err": [0.1, 0.1], "ocr": ["raid completed"] },
+    "painel_concluida":       { "regiao": "centro", "padrao": "", "err": [0.1, 0.1], "ocr": ["raid conclu"] },
+    "botao_tentar":           { "regiao": "topo",   "padrao": "", "err": [0.1, 0.1], "ocr": ["tentar de novo"], "clique": [0.485, 0.17] },
+    "botao_tentar_painel":    { "regiao": "centro", "padrao": "", "err": [0.1, 0.1], "ocr": [], "clique": [0.45, 0.71] },
+    "titulo_chefe":           { "regiao": "titulo", "padrao": "", "err": [0.1, 0.1], "ocr": ["chefe"] },
+    "dps_zero":               { "regiao": "dps",    "padrao": "", "err": [0.1, 0.1], "ocr": [] }
+  },
+  "opcoes": {
+    "cartas": ["sobrecarga", "furia elemental", "mata-gigantes", "conjuracao rapida", "feridas graves", "segundo folego", "triagem", "remendar", "segurar a linha"],
+    "tecla_lado": "d",
+    "passo_lado_ms": 150,
+    "max_passos_lado": 12,
+    "espera_baus_s": 8,
+    "apos_bau_ms": 1500,
+    "andar_chefe_ms": 2800,
+    "intervalo_ms": 400,
+    "dps_inicio_timeout_s": 8,
+    "dps_fim_timeout_s": 90,
+    "trava_seg": 30
+  },
+  "opcoes_ui": [
+    { "chave": "cartas", "rotulo": "Prioridade de cartas", "tipo": "lista", "aba": "cartas", "dica": "Carta fora da lista: escolhe a que fala em causar dano; senão, a da esquerda." },
+    { "chave": "andar_chefe_ms", "rotulo": "Segurar W até o chefe (ms)", "tipo": "numero", "aba": "rotas", "passo": 100 },
+    { "chave": "tecla_lado", "rotulo": "Lado do baú comum", "tipo": "escolha", "aba": "config", "escolhas": [["d", "Direita (D)"], ["a", "Esquerda (A)"]] },
+    { "chave": "espera_baus_s", "rotulo": "Espera máx. pelos baús (s)", "tipo": "numero", "aba": "config" },
+    { "chave": "apos_bau_ms", "rotulo": "Reiniciar após abrir baú (ms)", "tipo": "numero", "aba": "config", "passo": 100 },
+    { "chave": "intervalo_ms", "rotulo": "Intervalo do ciclo (ms)", "tipo": "numero", "aba": "config", "passo": 50 },
+    { "chave": "trava_seg", "rotulo": "Considerar travado após (s)", "tipo": "numero", "aba": "config" },
+    { "chave": "dps_fim_timeout_s", "rotulo": "Espera máx. por luta (s)", "tipo": "numero", "aba": "config" }
+  ]
+}
