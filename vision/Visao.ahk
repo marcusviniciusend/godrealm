@@ -46,7 +46,8 @@ class Visao {
         if Janela.Existe() {
             try {
                 r := Janela.RegiaoTela(Config.Regiao(nomeRegiao))
-                res := OCR.FromRect(r.x, r.y, r.w, r.h, {scale: this.Escala})
+                esc := MapGet(MapGet(Config.Modo, "escalas", Map()), nomeRegiao, this.Escala)
+                res := OCR.FromRect(r.x, r.y, r.w, r.h, {scale: esc})
             }
         }
         this._cache[nomeRegiao] := res

@@ -63,7 +63,7 @@ class ModoBase {
 
 ; ---------------- motor ----------------
 class Motor {
-    static _tela := "", _desde := 0, _travasSeguidas := 0
+    static _tela := "", _desde := 0, _travasSeguidas := 0, _avisouNada := false
 
     static Ciclo() {
         if !GodRealm.Ativo
@@ -84,6 +84,11 @@ class Motor {
                 }
             }
             this._Entrou({nome: "—", maxSeg: 0})
+            if A_TickCount - this._desde > 15000 && !this._avisouNada {
+                this._avisouNada := true
+                Logger.Aviso("Nenhuma tela reconhecida há 15 s — veja a aba Diag (ou capture um padrão em Visão)")
+                Logger.SalvarPrint("nenhuma tela")
+            }
         } catch as e {
             Logger.Erro("Erro no ciclo (" Sessao.tela "): " e.Message " @ linha " e.Line)
             Sleep 500
@@ -92,7 +97,7 @@ class Motor {
 
     static _Entrou(t) {
         if t.nome != this._tela {
-            this._tela := t.nome, this._desde := A_TickCount
+            this._tela := t.nome, this._desde := A_TickCount, this._avisouNada := false
             Sessao.tela := t.nome
             if t.nome != "—"
                 this._travasSeguidas := 0
