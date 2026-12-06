@@ -144,6 +144,7 @@ class Painel {
             "sessao", Sessao.ParaUi(),
             "roblox", Janela.Descricao(),
             "gravando", Gravador.Gravando ? Gravador.Nome : "",
+            "gravPontos", Gravador.Pontos, "gravTempo", Gravador.Segundos(),
             "rotas", this._Rotas())
         if completo {
             st["versao"] := GodRealm.Versao
@@ -155,6 +156,11 @@ class Painel {
             st["detectores"] := this._Detectores()
         }
         this._Js(st)
+    }
+
+    static Ponto(n) {
+        if this.Wv
+            this._Js(Map("ponto", n, "gravPontos", n))
     }
 
     static Log(msg, cls := "") {

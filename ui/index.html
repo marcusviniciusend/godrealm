@@ -97,6 +97,10 @@
   .recbar{display:none;grid-template-columns:1fr 1fr;gap:8px;padding:8px 14px 0}
   .recbar.show{display:grid} .recbar small{opacity:.7;font-weight:400}
   .recbar .primary{background:#dc2626;border-color:#dc2626} .recbar .primary:hover{background:#ef4444}
+  .recbar .primary.flash{background:var(--ok);border-color:var(--ok);transform:scale(1.03)}
+  .recinfo{grid-column:1/-1;font-size:12px;color:#fca5a5;background:#2a0f12;border:1px solid #7f1d1d;
+    border-radius:8px;padding:6px 10px} .recinfo b{color:#fff}
+  .recinfo.pulse{animation:pl .6s} @keyframes pl{0%{background:#14532d;border-color:#22c55e}100%{}}
 </style>
 </head>
 <body>
@@ -112,7 +116,8 @@
   <button class="danger" onclick="call('stop')" title="Para tudo e solta as teclas">■ Stop</button>
 </div>
 <div class="recbar" id="recbar">
-  <button class="primary" onclick="call('markFight')">⚑ Ponto de luta <small>(F4)</small></button>
+  <div class="recinfo" id="recinfo">● Gravando <b id="recNome"></b> · <span id="recTempo">0:00</span> · <b id="recPontos">0</b> ponto(s) de luta</div>
+  <button class="primary" id="btnPonto" onclick="call('markFight')">⚑ Ponto de luta <small>(F4)</small></button>
   <button class="danger" onclick="call('stopRecord')">■ Parar gravação <small>(F3)</small></button>
 </div>
 <div class="keys">
@@ -316,7 +321,14 @@ window.gr = { push(st){
     $('sBaus').textContent=s.baus; $('sCompras').textContent=s.compras; $('sTravas').textContent=s.travas;
     $('sTela').textContent=s.tela||'–'; $('sFase').textContent=s.fase||'–'; $('sCarta').textContent=s.carta||'–' }
   if(st.roblox) $('sRoblox').textContent=st.roblox;
-  if(st.rotas){ rotas=st.rotas; gravando=st.gravando||''; renderRoutes(); $('recbar').classList.toggle('show', !!gravando) }
+  if(st.rotas){ rotas=st.rotas; gravando=st.gravando||''; renderRoutes(); $('recbar').classList.toggle('show', !!gravando); $('recNome').textContent=gravando }
+  if('gravPontos' in st) $('recPontos').textContent=st.gravPontos;
+  if('gravTempo' in st) $('recTempo').textContent=`${Math.floor(st.gravTempo/60)}:${String(st.gravTempo%60).padStart(2,'0')}`;
+  if(st.ponto){
+    const b=$('btnPonto'); b.classList.add('flash'); b.innerHTML=`✓ Ponto ${st.ponto} marcado!`;
+    const i=$('recinfo'); i.classList.remove('pulse'); void i.offsetWidth; i.classList.add('pulse');
+    clearTimeout(b._h); b._h=setTimeout(()=>{ b.classList.remove('flash'); b.innerHTML='⚑ Ponto de luta <small>(F4)</small>' },1500);
+  }
 }};
 $('modeSel').onchange = e => call('setMode', e.target.value);
 

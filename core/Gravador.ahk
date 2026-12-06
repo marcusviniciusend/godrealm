@@ -8,17 +8,18 @@
 
 class Gravador {
     static Gravando := false
-    static Nome := "", _inicio := 0, _linhas := [], _presas := Map()
+    static Nome := "", Pontos := 0, _inicio := 0, _linhas := [], _presas := Map()
 
     static Pasta() => Modos.Pasta(Config.ModoId) "\rotas"
     static Arquivo(nome) => this.Pasta() "\" nome ".txt"
+    static Segundos() => this.Gravando ? (A_TickCount - this._inicio) // 1000 : 0
     static Existe(nome) => FileExist(this.Arquivo(nome)) ? 1 : 0
 
     static Iniciar(nome) {
         if this.Gravando
             return
         GodRealm.Pausar()
-        this.Nome := nome, this._linhas := [], this._presas := Map()
+        this.Nome := nome, this.Pontos := 0, this._linhas := [], this._presas := Map()
         this._inicio := A_TickCount, this.Gravando := true
         Janela.Ativar()
         Logger.Aviso("● Gravando rota '" nome "' — F4 marca ponto de luta, F3 para")
@@ -36,7 +37,7 @@ class Gravador {
         arq := this.Arquivo(this.Nome)
         try FileDelete arq
         FileAppend txt, arq, "UTF-8"
-        Logger.Ok("Rota '" this.Nome "' salva (" this._linhas.Length " eventos)")
+        Logger.Ok("Rota '" this.Nome "' salva (" this._linhas.Length " eventos, " this.Pontos " ponto(s) de luta)")
         Painel.Atualizar()
     }
 
@@ -52,8 +53,11 @@ class Gravador {
             this._presas[k] := true
         } else if acao = "up"
             this._presas[k] := false
-        else if acao = "esperar"
-            Logger.Toast("Ponto de luta marcado")
+        else if acao = "esperar" {
+            this.Pontos++
+            Logger.Info("⚑ Ponto de luta " this.Pontos " marcado")
+            Painel.Ponto(this.Pontos)
+        }
         this._linhas.Push((A_TickCount - this._inicio) "|" acao "|" k)
     }
 
