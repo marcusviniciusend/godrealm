@@ -49,6 +49,7 @@
     { "chave": "apos_bau_ms", "rotulo": "Reiniciar após abrir baú (ms)", "tipo": "numero", "aba": "config", "passo": 100 },
     { "chave": "intervalo_ms", "rotulo": "Intervalo do ciclo (ms)", "tipo": "numero", "aba": "config", "passo": 50 },
     { "chave": "trava_seg", "rotulo": "Considerar travado após (s)", "tipo": "numero", "aba": "config" },
-    { "chave": "dps_fim_timeout_s", "rotulo": "Espera máx. por luta (s)", "tipo": "numero", "aba": "config" }
+    { "chave": "dps_inicio_timeout_s", "rotulo": "Espera a luta começar (s)", "tipo": "numero", "aba": "rotas" },
+    { "chave": "dps_fim_timeout_s", "rotulo": "Espera máx. por luta (s)", "tipo": "numero", "aba": "rotas" }
   ]
 }
