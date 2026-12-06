@@ -16,6 +16,7 @@ class ModoCurseCity extends ModoBase {
     AoIniciar() {
         this.fimRaidEm := 0, this.ultimoBauEm := 0, this.passosLado := 0
         this.andouChefe := false, this.rotasFeitas := Map()
+        this.passosFrente := 0, this.semChefe := 0
     }
 
     ; ordem = prioridade (a primeira tela detectada é a que age)
@@ -29,6 +30,7 @@ class ModoCurseCity extends ModoBase {
         this.Tela("Início de fase",      () => this.FaseSemRota(),           () => this.TocarRotaDaFase(), 300),
         this.Tela("Baú sem chave",       () => this.passosLado < Config.Opcao("max_passos_lado", 12) && Visao.Tem("prompt_comprar_chave"), () => this.PassoLado()),
         this.Tela("Abrir baú",           () => A_TickCount - this.ultimoBauEm > 2000 && Visao.Tem("prompt_abrir"), () => this.AbrirBau()),
+        this.Tela("Procurar baú",        () => this.DeveProcurarBau(),       () => this.PassoFrente(), 20),
         this.Tela("Fim da raid",         () => Visao.Tem("raid_completa") || Visao.Tem("painel_concluida"), () => this.FimDaRaid()),
         this.Tela("Chefe",               () => !this.andouChefe && Visao.Tem("titulo_chefe") && Visao.Tem("chefe_vivo"), () => this.AndarAteChefe()),
     ]
@@ -140,6 +142,29 @@ class ModoCurseCity extends ModoBase {
             Logger.Aviso("Baú Grande sem chave — andando para o lado")
         Entrada.Tecla(Config.Opcao("tecla_lado", "d"), Config.Opcao("passo_lado_ms", 150))
         this.passosLado++
+    }
+
+    ; Depois do chefe morrer os baús aparecem num ponto fixo à frente.
+    ; Anda em passos curtos até o prompt do baú aparecer.
+    DeveProcurarBau() {
+        if !this.andouChefe || this.passosFrente >= Config.Opcao("max_passos_frente", 15)
+            return false
+        if !Visao.Tem("titulo_chefe")
+            return false
+        ; chefe morto confirmado em 3 leituras seguidas (evita falha momentânea do OCR)
+        this.semChefe := Visao.Tem("chefe_vivo") ? 0 : this.semChefe + 1
+        if this.semChefe < 3
+            return false
+        return !Visao.Tem("prompt_abrir") && !Visao.Tem("prompt_comprar_chave")
+    }
+
+    PassoFrente() {
+        if this.passosFrente = 0
+            Logger.Info("Chefe derrotado — indo até os baús")
+        Entrada.Tecla(Config.Opcao("tecla_frente", "w"), Config.Opcao("passo_frente_ms", 250))
+        this.passosFrente++
+        if this.passosFrente >= Config.Opcao("max_passos_frente", 15)
+            Logger.Aviso("Não encontrei os baús andando para frente — ajuste 'Passos até o baú' nas opções")
     }
 
     AbrirBau() {

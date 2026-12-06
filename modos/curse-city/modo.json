@@ -32,6 +32,9 @@
   "opcoes": {
     "cartas": ["sobrecarga", "furia elemental", "mata-gigantes", "conjuracao rapida", "feridas graves", "segundo folego", "triagem", "remendar", "segurar a linha"],
     "tecla_lado": "d",
+    "tecla_frente": "w",
+    "passo_frente_ms": 250,
+    "max_passos_frente": 15,
     "passo_lado_ms": 150,
     "max_passos_lado": 12,
     "espera_baus_s": 8,
@@ -50,6 +53,8 @@
     { "chave": "apos_bau_ms", "rotulo": "Reiniciar após abrir baú (ms)", "tipo": "numero", "aba": "config", "passo": 100 },
     { "chave": "intervalo_ms", "rotulo": "Intervalo do ciclo (ms)", "tipo": "numero", "aba": "config", "passo": 50 },
     { "chave": "trava_seg", "rotulo": "Considerar travado após (s)", "tipo": "numero", "aba": "config" },
+    { "chave": "passo_frente_ms", "rotulo": "Passo até os baús (ms)", "tipo": "numero", "aba": "rotas", "passo": 50 },
+    { "chave": "max_passos_frente", "rotulo": "Máx. de passos até os baús", "tipo": "numero", "aba": "rotas" },
     { "chave": "dps_inicio_timeout_s", "rotulo": "Espera a luta começar (s)", "tipo": "numero", "aba": "rotas" },
     { "chave": "dps_fim_timeout_s", "rotulo": "Espera máx. por luta (s)", "tipo": "numero", "aba": "rotas" }
   ]
