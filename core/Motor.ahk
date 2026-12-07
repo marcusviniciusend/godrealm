@@ -72,7 +72,8 @@ class Motor {
             Sessao.tela := "Roblox não encontrado"
             return
         }
-        Janela.Ativar()
+        if !GodRealm.ChecarFoco()
+            return
         Visao.NovoQuadro()
         t0 := A_TickCount
         try {
@@ -115,11 +116,8 @@ class Motor {
         Logger.Erro("Preso na tela '" t.nome "' há " limite " s — tentando recuperar")
         try Modos.Ativo.Recuperar(t)
         this._desde := A_TickCount
-        if this._travasSeguidas >= 3 {
-            GodRealm.Pausar()
-            SoundBeep 900, 400
-            Logger.Erro("Pausado: 3 travamentos seguidos. Veja os prints em logs\shots.", false)
-        }
+        if this._travasSeguidas >= 3
+            GodRealm.PausarPorProblema("3 travamentos seguidos na tela '" t.nome "' (prints em logs\shots)", "travou")
     }
 
     static Reiniciar() => (this._tela := "", this._desde := A_TickCount, this._travasSeguidas := 0)
@@ -127,9 +125,11 @@ class Motor {
 
 ; ---------------- controle geral ----------------
 class GodRealm {
-    static Versao := "0.17"
+    static Versao := "0.18"
     static Ativo := false
+    static ContandoStart := false
     static _timer := ObjBindMethod(Motor, "Ciclo")
+    static _execRaids := 0
 
     static Iniciar() {
         Visao.Iniciar()
@@ -141,46 +141,112 @@ class GodRealm {
                 break
             }
         Modos.Ativar(id)
+        Teclas.Aplicar()
         Janela.Ajustar()
         Painel.Abrir()
         Logger.Info("GodRealm " this.Versao " · modo " Modos.Lista[id].Nome
             . (Visao.TemFindText ? "" : " · FindText não encontrado (usando só OCR)"))
+        if Janela.Existe() && Sistema.RobloxComoAdmin()
+            Logger.Erro("O Roblox está rodando como ADMINISTRADOR: abra o GodRealm como administrador também, senão as teclas não chegam ao jogo", false)
     }
 
-    static Alternar() => this.Ativo ? this.Pausar(true) : this.Start()
+    static Alternar(viaPainel := false) => this.Ativo || this.ContandoStart ? this.Pausar("pausado por você", true) : this.Start(viaPainel)
 
-    static Start() {
-        if this.Ativo || Gravador.Gravando
+    static Start(viaPainel := false) {
+        if this.Ativo || this.ContandoStart || Gravador.Gravando
             return
         if !Janela.Existe()
             return Logger.Aviso("Roblox não encontrado — abra o jogo primeiro")
-        this.Ativo := true
-        Sessao.Rodando(true)
+        if Sistema.RobloxComoAdmin()
+            return this._Problema("Roblox está como administrador — abra o GodRealm como administrador", "nao_comeca")
+        ; contagem regressiva ao iniciar pelo painel: dá tempo de tirar a mão do mouse
+        n := viaPainel ? Config.Geral("contagem_s") : 0
+        if n > 0 {
+            this.ContandoStart := true
+            Janela.Ativar()
+            Loop n {
+                if !this.ContandoStart
+                    return
+                Painel.Contagem(n - A_Index + 1)
+                Logger.Toast("GodRealm começa em " (n - A_Index + 1) "…", 1100)
+                Sleep 1000
+            }
+            this.ContandoStart := false
+            Painel.Contagem(0)
+        }
+        this.Ativo := true, this._execRaids := 0
+        Sessao.Rodando(true), Sessao.InicioExecucao()
         Motor.Reiniciar()
         Modos.Ativo.AoIniciar()
         Janela.Ativar()
         SetTimer this._timer, Config.Opcao("intervalo_ms", 400)
-        Logger.Ok("Macro ON")
+        lim := Config.Geral("limite_raids")
+        Logger.Ok("Macro ON" (lim ? " · limite: " lim " raid(s)" : ""))
         Painel.Atualizar()
     }
 
-    static Pausar(avisar := false) {
+    static Pausar(motivo := "pausado", avisar := false) {
+        if this.ContandoStart {
+            this.ContandoStart := false
+            Painel.Contagem(0)
+            Logger.Aviso("Start cancelado")
+            return
+        }
         if !this.Ativo
             return
         this.Ativo := false
         SetTimer this._timer, 0
         Sessao.Rodando(false)
         Entrada.SoltarTudo()
+        Sessao.FimExecucao(motivo)
         if avisar
             Logger.Aviso("Macro pausado")
         Painel.Atualizar()
     }
 
+    ; pausa automática por problema: registra o motivo e abre a Ajuda no sintoma certo
+    static _Problema(motivo, sintoma) {
+        this.Pausar(motivo)
+        SoundBeep 900, 250
+        Logger.Erro("Parou: " motivo, false)
+        if Config.Geral("abrir_ajuda_ao_parar")
+            Painel.MostrarAjuda(sintoma)
+    }
+
+    static PausarPorProblema(motivo, sintoma := "") => this._Problema(motivo, sintoma)
+
     static Parar() {
         Gravador.Parar()
-        this.Pausar()
+        this.Pausar("Stop")
         Entrada.SoltarTudo()
         Logger.Erro("STOP: macro parado e teclas soltas", false)
+    }
+
+    ; Roblox precisa estar em foco. Painel GodRealm em foco: devolve o foco ao
+    ; jogo. Outro programa: pausa (opção) para nunca apertar teclas fora do jogo.
+    static ChecarFoco() {
+        if !this.Ativo
+            return false
+        if Janela.Ativa()
+            return true
+        if Painel.Gui && WinActive("ahk_id " Painel.Gui.Hwnd)
+            return Janela.Ativar()
+        if Config.Geral("pausar_sem_foco") {
+            this._Problema("o Roblox deixou de ser a janela ativa", "para_sozinho")
+            return false
+        }
+        return Janela.Ativar()
+    }
+
+    static AoCompletarRaid() {
+        Sessao.RaidCompleta()
+        this._execRaids++
+        lim := Config.Geral("limite_raids")
+        if lim && this._execRaids >= lim {
+            this.Pausar("limite de " lim " raid(s) atingido")
+            Logger.Ok("Limite de " lim " raid(s) atingido — pausado")
+            SoundBeep 1200, 200
+        }
     }
 
     static TrocarModo(id) {

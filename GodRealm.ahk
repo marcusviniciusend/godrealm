@@ -30,27 +30,13 @@ SendMode "Input"
 #Include input\Entrada.ahk
 #Include vision\Visao.ahk
 #Include core\Sessao.ahk
+#Include core\Sistema.ahk
+#Include core\Teclas.ahk
+#Include core\Ajuda.ahk
 #Include core\Gravador.ahk
 #Include core\Motor.ahk
 #Include ui\Painel.ahk
 #Include modos\_modos.ahk
 
 GodRealm.Iniciar()
-
-F1:: GodRealm.Alternar()
-F2:: MsgBox(Visao.Diagnostico(), "GodRealm — diagnóstico")
-F3:: {
-    if Gravador.Gravando
-        return Gravador.Parar()
-    rotas := Modos.Ativo.Rotas()
-    if !rotas.Length
-        return Logger.Aviso("Este modo não usa rotas")
-    lista := ""
-    for r in rotas
-        lista .= (lista = "" ? "" : ", ") r
-    ib := InputBox("Qual rota gravar? (" lista ")`nComece no início do trecho.", "Gravar rota", "w300 h130", rotas[1])
-    if ib.Result = "OK" && ib.Value != ""
-        Gravador.Iniciar(Trim(ib.Value))
-}
-F5:: (Janela.Ajustar(), Painel.Encaixar(), Logger.Info("Roblox ajustado: 800x600"))
-F12:: ExitApp
+; as teclas (F1, F2…) são registradas em core\Teclas.ahk e podem ser trocadas no painel

@@ -94,6 +94,21 @@
     border-radius:8px;padding:6px 8px;width:100%;height:70px;resize:vertical}
   .banner{background:#3b2a08;border:1px solid #78350f;color:#fcd34d;border-radius:9px;padding:8px 10px;margin-bottom:10px;font-size:12px}
   .stat.t b{font-size:14px;padding-top:5px}
+  .chk{display:flex;align-items:center;gap:8px;color:var(--mut);margin:6px 0;cursor:pointer}
+  .chk input{width:auto;accent-color:var(--acc)}
+  .ck{display:flex;gap:8px;align-items:flex-start;padding:6px 0;border-bottom:1px solid var(--line)}
+  .ck:last-child{border:0} .ck .ic{width:18px;text-align:center;flex:none}
+  .ck .tx b{font-weight:500} .ck .tx small{display:block;color:var(--mut);font-size:11px}
+  .ck .ic.ok{color:var(--ok)} .ck .ic.no{color:#fca5a5} .ck .ic.wa{color:var(--warn)} .ck .ic.ma{color:var(--mut)}
+  .sint{background:var(--card);border-radius:8px;margin-bottom:5px;overflow:hidden}
+  .sint summary{padding:8px 10px;cursor:pointer;list-style:none} .sint summary::before{content:'▸ ';color:var(--mut)}
+  .sint[open] summary::before{content:'▾ '} .sint[open]{outline:1px solid var(--acc)}
+  .sint ul{margin:0 10px 8px 28px;color:#c4c4d6;font-size:12px} .sint li{margin:3px 0}
+  .sint .fx{display:flex;gap:6px;flex-wrap:wrap;padding:0 10px 10px}
+  .countdown{display:none;margin:0 14px 8px;text-align:center;font-size:22px;font-weight:700;color:var(--acc2);
+    background:var(--panel);border:1px solid var(--acc);border-radius:10px;padding:6px}
+  .countdown.show{display:block}
+  .kcfg{display:grid;grid-template-columns:1fr 110px 60px;gap:6px;align-items:center;margin-bottom:6px;color:var(--mut)}
   .recbar{display:none;grid-template-columns:1fr 1fr;gap:8px;padding:8px 14px 0}
   .recbar.show{display:grid} .recbar small{opacity:.7;font-weight:400}
   .recbar .primary{background:#dc2626;border-color:#dc2626} .recbar .primary:hover{background:#ef4444}
@@ -120,14 +135,12 @@
   <button class="primary" id="btnPonto" onclick="call('markFight')">⚑ Ponto de luta <small>(F4)</small></button>
   <button class="danger" onclick="call('stopRecord')">■ Parar gravação <small>(F3)</small></button>
 </div>
-<div class="keys">
-  <span><kbd>F1</kbd>start/pause</span><span><kbd>F2</kbd>diag</span><span><kbd>F3</kbd>gravar rota</span>
-  <span><kbd>F4</kbd>ponto de luta</span><span><kbd>F5</kbd>ajustar</span><span><kbd>F12</kbd>sair</span>
-</div>
+<div class="keys" id="keys"></div>
+<div class="countdown" id="countdown"></div>
 
 <nav id="nav">
   <button class="act" data-t="main">Main</button><button data-t="rotas">Rotas</button>
-  <button data-t="opcoes">Opções</button><button data-t="visao">Visão</button><button data-t="diag">Diag</button>
+  <button data-t="opcoes">Opções</button><button data-t="visao">Visão</button><button data-t="diag">Diag</button><button data-t="ajuda" id="navAjuda">Ajuda</button>
 </nav>
 
 <main>
@@ -145,6 +158,7 @@
       <div style="margin-top:8px">
         <div class="row">Tela atual <b id="sTela">–</b></div>
         <div class="row">Tempo de leitura <b id="sCiclo">–</b></div>
+        <div class="row">Tempo médio por raid <b id="sMedia">–</b></div>
         <div class="row">Fase <b id="sFase">–</b></div>
         <div class="row">Última carta <b id="sCarta">–</b></div>
         <div class="row">Roblox <b id="sRoblox">–</b></div>
@@ -168,6 +182,19 @@
   <section class="tab" id="t-opcoes">
     <div id="opts-cartas"></div>
     <div id="opts-config"></div>
+    <div class="sec">
+      <h3>Execução</h3>
+      <div class="field"><span>Número de raids (0 = até você parar)</span><input type="number" min="0" id="gLimite"></div>
+      <div class="field"><span>Contagem ao dar Start pelo painel (s)</span><input type="number" min="0" id="gContagem"></div>
+      <label class="chk"><input type="checkbox" id="gFoco"> Pausar quando o Roblox deixar de ser a janela ativa</label>
+      <label class="chk"><input type="checkbox" id="gTopo"> Manter o painel sempre no topo</label>
+      <label class="chk"><input type="checkbox" id="gAjuda"> Abrir a Ajuda quando ele parar sozinho</label>
+    </div>
+    <div class="sec">
+      <h3>Teclas</h3>
+      <div id="keysCfg"></div>
+      <p class="hint">Exemplos: F8, ^F1 (Ctrl+F1), +F2 (Shift+F2), Numpad1, XButton1 (botão lateral do mouse). Vazio = sem tecla.</p>
+    </div>
     <div style="display:flex;gap:8px">
       <button class="primary" style="flex:1" onclick="saveOpts()">Salvar</button>
       <button onclick="if(confirm('Voltar todas as opções ao padrão do modo?')) call('restoreDefaults')">Padrão</button>
@@ -192,6 +219,25 @@
     <div class="sec">
       <h3>Detectores <span class="r" style="font-size:11px;color:var(--mut)"><span class="tag ft">FT</span><span class="tag oc">OCR</span><span class="tag ck">fixo</span></span></h3>
       <div id="dets"></div>
+    </div>
+  </section>
+
+  <section class="tab" id="t-ajuda">
+    <div class="sec">
+      <h3>Antes da primeira execução <span class="r"><button class="sm" onclick="call('help')">Verificar</button></span></h3>
+      <div id="checklist"></div>
+    </div>
+    <div class="sec">
+      <h3>Não está funcionando?</h3>
+      <div id="sintomas"></div>
+    </div>
+    <div class="sec">
+      <h3>Última execução</h3>
+      <p class="hint" id="ultima" style="margin:0">–</p>
+    </div>
+    <div style="display:flex;gap:8px">
+      <button class="primary" style="flex:1" onclick="call('copyInfo'); toast('Copiado — cole no Discord')">📋 Copiar info para pedir ajuda</button>
+      <button onclick="call('openFolder','logs')">Logs</button>
     </div>
   </section>
 
@@ -322,6 +368,11 @@ window.gr = { push(st){
     $('sBaus').textContent=s.baus; $('sCompras').textContent=s.compras; $('sTravas').textContent=s.travas;
     $('sTela').textContent=s.tela||'–'; $('sCiclo').textContent = s.cicloMs ? s.cicloMs+' ms' : '–'; $('sFase').textContent=s.fase||'–'; $('sCarta').textContent=s.carta||'–' }
   if(st.roblox) $('sRoblox').textContent=st.roblox;
+  if(st.sessao) $('sMedia').textContent = st.sessao.mediaRaid ? `${Math.floor(st.sessao.mediaRaid/60)}min ${st.sessao.mediaRaid%60}s` : '–';
+  if(st.geral) renderGeral(st.geral);
+  if(st.ajuda) renderAjuda(st.ajuda);
+  if(st.abrirAjuda!==undefined){ $('navAjuda').click(); const d=document.querySelector(`.sint[data-id="${st.abrirAjuda}"]`); if(d){ d.open=true; d.scrollIntoView({block:'center'}) } }
+  if('contagem' in st){ const c=$('countdown'); c.classList.toggle('show', st.contagem>0); c.textContent='Começando em '+st.contagem+'…' }
   if(st.rotas){ rotas=st.rotas; gravando=st.gravando||''; renderRoutes(); $('recbar').classList.toggle('show', !!gravando); $('recNome').textContent=gravando }
   if('gravPontos' in st) $('recPontos').textContent=st.gravPontos;
   if('gravTempo' in st) $('recTempo').textContent=`${Math.floor(st.gravTempo/60)}:${String(st.gravTempo%60).padStart(2,'0')}`;
@@ -333,14 +384,58 @@ window.gr = { push(st){
 }};
 $('modeSel').onchange = e => call('setMode', e.target.value);
 
+// ---------- geral + teclas ----------
+const NOMES_TECLA={start:'Start / Pause',diag:'Diagnóstico',gravar:'Gravar / parar rota',ponto:'Ponto de luta',ajustar:'Ajustar Roblox',sair:'Sair'};
+function renderGeral(g){
+  $('gLimite').value=g.limite_raids; $('gContagem').value=g.contagem_s;
+  $('gFoco').checked=!!g.pausar_sem_foco; $('gTopo').checked=!!g.painel_no_topo; $('gAjuda').checked=!!g.abrir_ajuda_ao_parar;
+  const t=g.teclas||{};
+  $('keys').innerHTML = Object.keys(NOMES_TECLA).filter(k=>t[k]).map(k=>`<span><kbd>${esc(t[k])}</kbd>${esc(NOMES_TECLA[k].toLowerCase())}</span>`).join('');
+  const box=$('keysCfg'); box.innerHTML='';
+  for(const k in NOMES_TECLA){
+    const d=document.createElement('div'); d.className='kcfg'; d.innerHTML=`<span>${NOMES_TECLA[k]}</span>`;
+    const i=document.createElement('input'); i.value=t[k]||''; const b=document.createElement('button'); b.className='sm'; b.textContent='OK';
+    b.onclick=()=>call('setKey',k,i.value); i.onkeydown=e=>{ if(e.key==='Enter') b.click() };
+    d.append(i,b); box.appendChild(d);
+  }
+}
+$('gLimite').onchange=e=>call('setGeral','limite_raids',Math.max(0,Number(e.target.value)||0));
+$('gContagem').onchange=e=>call('setGeral','contagem_s',Math.max(0,Number(e.target.value)||0));
+$('gFoco').onchange=e=>call('setGeral','pausar_sem_foco',e.target.checked?1:0);
+$('gTopo').onchange=e=>call('setGeral','painel_no_topo',e.target.checked?1:0);
+$('gAjuda').onchange=e=>call('setGeral','abrir_ajuda_ao_parar',e.target.checked?1:0);
+
+// ---------- ajuda ----------
+function renderAjuda(a){
+  const ic={0:['✗','no'],1:['✓','ok'],2:['!','wa'],3:['☐','ma']};
+  $('checklist').innerHTML=''; (a.checklist||[]).forEach(c=>{
+    const d=document.createElement('div'); d.className='ck'; const [s,cl]=ic[c.ok]||ic[3];
+    d.innerHTML=`<span class="ic ${cl}">${s}</span><span class="tx"><b></b><small></small></span>`;
+    d.querySelector('b').textContent=c.txt; d.querySelector('small').textContent=c.dica||'';
+    if(c.fix && c.ok!==1){ const b=document.createElement('button'); b.className='sm'; b.textContent='Corrigir'; b.onclick=()=>call('quickFix',c.fix); d.appendChild(b) }
+    $('checklist').appendChild(d);
+  });
+  const box=$('sintomas'), aberto=[...box.querySelectorAll('.sint[open]')].map(x=>x.dataset.id); box.innerHTML='';
+  (a.sintomas||[]).forEach(s=>{
+    const d=document.createElement('details'); d.className='sint'; d.dataset.id=s.id; d.open=aberto.includes(s.id);
+    d.innerHTML=`<summary></summary><ul>${(s.itens||[]).map(i=>`<li>${esc(i)}</li>`).join('')}</ul><div class="fx"></div>`;
+    d.querySelector('summary').textContent=s.titulo;
+    (s.fixes||[]).forEach(([id,l])=>{ const b=document.createElement('button'); b.className='sm primary'; b.textContent=l; b.onclick=()=>{ call('quickFix',id); toast('Aplicado') }; d.querySelector('.fx').appendChild(b) });
+    box.appendChild(d);
+  });
+  $('ultima').textContent=a.ultima||'–';
+}
+
 // ---------- prévia fora do AHK ----------
 function mock(cmd){ if(cmd==='diag') return gr.push({diag:'FindText: ativo\nRoblox: 800x600 ✓\n\n── DETECTORES ──\nprompt_abrir       ✓ findtext (412,388)\ntela_compra        ·'}); toast(cmd) }
 if(WV){ call('ready') } else {
-  gr.push({versao:'0.12', status:'on', modo:{id:'curse-city'}, modos:[{id:'curse-city',nome:'Curse City (Raid)'}], findtext:1, roblox:'800x600 ✓',
+  gr.push({versao:'0.18', status:'on', modo:{id:'curse-city'}, modos:[{id:'curse-city',nome:'Curse City (Raid)'}], findtext:1, roblox:'800x600 ✓',
     sessao:{raids:7,tempo:1520,baus:12,compras:2,travas:0,tela:'Início de fase',fase:'Fase 2',carta:'Sobrecarga'},
     rotas:[{nome:'fase1',existe:1},{nome:'fase2',existe:1},{nome:'fase3',existe:0}],
     opcoes:{cartas:['sobrecarga','furia elemental','mata-gigantes'],tecla_lado:'d',espera_baus_s:8,apos_bau_ms:1500,intervalo_ms:400,andar_chefe_ms:2800,trava_seg:30,dps_fim_timeout_s:90},
     opcoesUi:[{chave:'cartas',rotulo:'Prioridade de cartas',tipo:'lista',aba:'cartas',dica:'Fora da lista: a que fala em dano.'},{chave:'andar_chefe_ms',rotulo:'Segurar W até o chefe (ms)',tipo:'numero',aba:'rotas'},{chave:'tecla_lado',rotulo:'Lado do baú comum',tipo:'escolha',aba:'config',escolhas:[['d','Direita (D)'],['a','Esquerda (A)']]},{chave:'espera_baus_s',rotulo:'Espera máx. pelos baús (s)',tipo:'numero',aba:'config'}],
+    geral:{limite_raids:0,contagem_s:3,pausar_sem_foco:1,painel_no_topo:1,abrir_ajuda_ao_parar:1,teclas:{start:'F1',diag:'F2',gravar:'F3',ponto:'F4',ajustar:'F5',sair:'F12'}},
+    ajuda:{ultima:'07/12 04:10:02 → 04:35:40 · 6 raid(s), 6 baú(s), 0 compra(s) barrada(s), 1 travamento(s) · terminou: pausado por você (tela \'Fim da raid\', Chefe)',checklist:[{ok:1,txt:'Roblox aberto em 800x600',dica:'800x600 ✓'},{ok:1,txt:'FindText instalado (lib\\FindText.ahk)'},{ok:0,txt:'Rotas gravadas',dica:'Faltam: bau'},{ok:2,txt:'Padrões FindText dos detectores principais',dica:'Recomendado capturar: botao_proxima_fase, dps_zero'},{ok:3,txt:'Auto Attack LIGADO no jogo',dica:'Ligue toda vez que entrar no jogo'}],sintomas:[{id:'luta',titulo:'Segue antes dos inimigos morrerem',itens:['Auto Attack precisa estar LIGADO.','Capture o padrão dps_zero.'],fixes:[['luta3','+3 s após cada luta']]},{id:'bau',titulo:'Baú não abre',itens:['Sem chave? Só o comum.'],fixes:[['so_comum','Só baú comum']]}]},
     detectores:[{nome:'tela_compra',padrao:0,ocr:1,clique:0},{nome:'prompt_abrir',padrao:1,ocr:1,clique:0},{nome:'botao_tentar',padrao:0,ocr:1,clique:1}],
     log:[{t:'01:40:01',m:'GodRealm 0.12 · modo Curse City (Raid)'},{t:'01:40:03',m:'Macro ON',c:'good'},{t:'01:40:05',m:'Rota \'fase1\''},{t:'01:41:40',m:'Carta: Sobrecarga'},{t:'01:44:12',m:'Baú Grande sem chave — andando para o lado',c:'warn'},{t:'01:44:13',m:'Baú aberto',c:'good'},{t:'01:44:16',m:'Tentar de novo (raid #7)',c:'good'}]});
 }

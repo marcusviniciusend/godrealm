@@ -13,7 +13,7 @@ class Painel {
 
     static Abrir() {
         try {
-            this.Gui := Gui("+Resize +MinSize360x480", "GodRealm")
+            this.Gui := Gui("+Resize +MinSize360x480" (Config.Geral("painel_no_topo") ? " +AlwaysOnTop" : ""), "GodRealm")
             this.Gui.BackColor := "0b0b10"
             this.Gui.OnEvent("Close", (*) => ExitApp())
             this.Gui.OnEvent("Size", (g, mm, *) => (mm != -1 && this.Ctl) ? this.Ctl.Fill() : 0)
@@ -68,7 +68,7 @@ class Painel {
             cmd := m["cmd"], a := MapGet(m, "args", [])
             switch cmd {
                 case "ready":        this.Atualizar(true)
-                case "toggle":       GodRealm.Alternar()
+                case "toggle":       GodRealm.Alternar(true)
                 case "stop":         GodRealm.Parar()
                 case "fit":          Janela.Ajustar(), this.Encaixar(), Logger.Info("Roblox ajustado: 800x600")
                 case "reset":        Sessao.Zerar(), Logger.Info("Sessão zerada")
@@ -87,12 +87,40 @@ class Painel {
                 case "captureTool":  this._AbrirCaptura()
                 case "savePattern":  this._SalvarPadrao(a[1], a[2])
                 case "testDetector": this._TestarDetector(a[1])
+                case "setGeral":     this._SetGeral(a[1], a[2])
+                case "setKey":       Teclas.Definir(a[1], a[2]), this.Atualizar(true)
+                case "copyInfo":     A_Clipboard := Ajuda.Info(), Logger.Ok("Informações copiadas — cole no Discord/WhatsApp")
+                case "quickFix":     Ajuda.CorrecaoRapida(a[1]), this.Atualizar(true)
+                case "help":         this._Js(Map("ajuda", Ajuda.ParaUi()))
                 case "openFolder":   Run A_ScriptDir "\" (a[1] = "logs" ? "logs" : "modos\" Config.ModoId)
             }
             if cmd != "ready"
                 this.Atualizar()
         } catch as e
             Logger.Erro("Erro no painel: " e.Message, false)
+    }
+
+    static _SetGeral(k, v) {
+        if !Config.GeralPadrao.Has(k) || k = "teclas"
+            return
+        Config.DefinirGeral(k, v)
+        if k = "painel_no_topo" && this.Gui
+            WinSetAlwaysOnTop v ? 1 : 0, this.Gui.Hwnd
+        Logger.Ok("Configuração salva")
+        this.Atualizar(true)
+    }
+
+    static Contagem(n) {
+        if this.Wv
+            this._Js(Map("contagem", n))
+    }
+
+    ; abre a aba Ajuda já no sintoma do problema
+    static MostrarAjuda(sintoma := "") {
+        if !this.Wv
+            return
+        try WinActivate "ahk_id " this.Gui.Hwnd
+        this._Js(Map("ajuda", Ajuda.ParaUi(), "abrirAjuda", sintoma))
     }
 
     static _SalvarOpcoes(opcoes) {
@@ -154,6 +182,8 @@ class Painel {
             st["opcoesUi"] := MapGet(Config.Modo, "opcoes_ui", [])
             st["findtext"] := Visao.TemFindText ? 1 : 0
             st["detectores"] := this._Detectores()
+            st["geral"] := Config.TodasGerais()
+            st["ajuda"] := Ajuda.ParaUi()
         }
         this._Js(st)
     }

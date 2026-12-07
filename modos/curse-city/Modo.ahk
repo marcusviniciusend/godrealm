@@ -19,6 +19,7 @@ class ModoCurseCity extends ModoBase {
         this.andouChefe := false, this.rotasFeitas := Map()
         this.passosFrente := 0, this.cartaEm := 0
         this.semChefeDesde := 0, this.viuChefe := false, this.bauFeito := false
+        this.bausRaid := 0
     }
 
     ; ordem = prioridade (a primeira tela detectada é a que age)
@@ -31,8 +32,9 @@ class ModoCurseCity extends ModoBase {
         this.Tela("Próxima fase",        () => Visao.Tem("botao_proxima_fase"), () => this.ProximaFase()),
         this.Tela("Após a carta",        () => this.FaltaProximaFase(),      () => this.ProximaFase()),
         this.Tela("Início de fase",      () => this.FaseSemRota(),           () => this.TocarRotaDaFase(), 300),
-        this.Tela("Baú sem chave",       () => this.passosLado < 3 * Config.Opcao("max_passos_lado", 12) && Visao.Tem("prompt_comprar_chave"), () => this.PassoLado()),
+        this.Tela("Baú sem chave",       () => this.bausRaid = 0 && this.passosLado < 3 * Config.Opcao("max_passos_lado", 12) && (Visao.Tem("prompt_comprar_chave") || this.PularBauGrande()), () => this.PassoLado()),
         this.Tela("Abrir baú",           () => A_TickCount - this.ultimoBauEm > 2000 && Visao.Tem("prompt_abrir"), () => this.AbrirBau()),
+        this.Tela("Segundo baú",         () => this.ProcurarSegundoBau(),    () => this.PassoLado()),
         this.Tela("Ir até os baús",      () => this.DeveProcurarBau(),       () => this.IrAteBaus(), 30),
         this.Tela("Fim da raid",         () => Visao.Tem("raid_completa") || Visao.Tem("painel_concluida"), () => this.FimDaRaid()),
         this.Tela("Chefe",               () => !this.andouChefe && Visao.Tem("titulo_chefe") && Visao.Tem("chefe_vivo"), () => this.AndarAteChefe()),
@@ -59,9 +61,8 @@ class ModoCurseCity extends ModoBase {
                 break
         }
         if Visao.Tem("tela_compra") {
-            GodRealm.Pausar()
-            SoundBeep 1000, 300
-            return Logger.Erro("Não consegui fechar a tela de compra — FECHE MANUALMENTE")
+            Logger.SalvarPrint("compra nao fechou")
+            return GodRealm.PausarPorProblema("não consegui fechar a tela de compra — FECHE MANUALMENTE", "bau")
         }
         Sessao.compras++
         Logger.Aviso("Tela de compra fechada")
@@ -149,15 +150,18 @@ class ModoCurseCity extends ModoBase {
 
     EsperarLuta() {
         ini := A_TickCount   ; 1) luta começar (DPS > 0)
-        while GodRealm.Ativo && this.DpsZero() && A_TickCount - ini < Config.Opcao("dps_inicio_timeout_s", 8) * 1000
+        while GodRealm.ChecarFoco() && this.DpsZero() && A_TickCount - ini < Config.Opcao("dps_inicio_timeout_s", 8) * 1000
             Sleep 300
         ini := A_TickCount, zeros := 0   ; 2) grupo morrer (DPS = 0 estável)
-        while GodRealm.Ativo && A_TickCount - ini < Config.Opcao("dps_fim_timeout_s", 90) * 1000 {
+        while GodRealm.ChecarFoco() && A_TickCount - ini < Config.Opcao("dps_fim_timeout_s", 90) * 1000 {
             zeros := this.DpsZero() ? zeros + 1 : 0
             if zeros >= 3
                 break
             Sleep 400
         }
+        ; segundos extras depois da luta (se ele sair andando antes de todos morrerem)
+        if (extra := Config.Opcao("espera_extra_luta_s", 0)) > 0 && GodRealm.Ativo
+            Sleep extra * 1000
     }
 
     DpsZero() {
@@ -230,25 +234,35 @@ class ModoCurseCity extends ModoBase {
             Logger.Aviso("Não encontrei os baús — grave a rota 'bau' na aba Rotas")
     }
 
+    ; opção "só o baú comum": trata o prompt do Baú Grande como se pedisse chave
+    PularBauGrande() => Config.Opcao("baus", "comum") = "comum" && Visao.Tem("prompt_abrir") && InStr(Visao.Ler("prompt"), "grande")
+
+    ; opção "os dois": depois do primeiro, procura o outro dos lados
+    ProcurarSegundoBau() => Config.Opcao("baus", "comum") = "ambos" && this.bausRaid = 1
+        && this.passosLado < 3 * Config.Opcao("max_passos_lado", 12) && A_TickCount - this.ultimoBauEm > 1500
+        && !Visao.Tem("prompt_abrir")
+
     AbrirBau() {
-        Entrada.Tecla("e")
-        this.passosLado := 0, this.ultimoBauEm := A_TickCount
+        grande := InStr(Visao.Ler("prompt"), "grande")
+        Entrada.Tecla(Config.Opcao("tecla_bau", "e"))
+        this.passosLado := 0, this.ultimoBauEm := A_TickCount, this.bausRaid++
         Sessao.baus++
-        Logger.Ok("Baú aberto")
+        Logger.Ok(grande ? "Baú Grande aberto" : "Baú aberto")
         Sleep 300
     }
 
     FimDaRaid() {
         if !this.fimRaidEm
             this.fimRaidEm := A_TickCount
-        aposBau := this.ultimoBauEm && A_TickCount - this.ultimoBauEm >= Config.Opcao("apos_bau_ms", 1500)
+        precisa := Config.Opcao("baus", "comum") = "ambos" && this.passosLado < 3 * Config.Opcao("max_passos_lado", 12) ? 2 : 1
+        aposBau := this.bausRaid >= precisa && A_TickCount - this.ultimoBauEm >= Config.Opcao("apos_bau_ms", 1500)
         limite := (A_TickCount - this.fimRaidEm) / 1000 >= Config.Opcao("espera_baus_s", 8)
         if !(aposBau || limite)
             return
         if Visao.Tem("painel_concluida") ? Visao.Clicar("botao_tentar_painel") : Visao.Clicar("botao_tentar") {
-            Sessao.raids++
-            Logger.Ok("Tentar de novo (raid #" Sessao.raids ")")
             this.AoIniciar()
+            GodRealm.AoCompletarRaid()
+            Logger.Ok("Tentar de novo (raid #" Sessao.raids ")")
             Sleep 800
         }
     }

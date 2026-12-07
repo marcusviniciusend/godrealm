@@ -18,7 +18,7 @@ class Gravador {
     static Iniciar(nome) {
         if this.Gravando
             return
-        GodRealm.Pausar()
+        GodRealm.Pausar("gravando rota")
         this.Nome := nome, this.Pontos := 0, this._linhas := [], this._presas := Map()
         this._inicio := A_TickCount, this.Gravando := true
         Janela.Ativar()
@@ -79,7 +79,7 @@ class Gravador {
             espera := Integer(p[1]) + pausa - (A_TickCount - t0)
             if espera > 0
                 Sleep espera
-            if !GodRealm.Ativo {
+            if !GodRealm.Ativo || !GodRealm.ChecarFoco() {
                 ok := false
                 break
             }
@@ -104,8 +104,8 @@ class Gravador {
     }
 }
 
+; F4 (ponto de luta) é configurável: veja core\Teclas.ahk
 #HotIf Gravador.Gravando
-F4:: Gravador.Marcar("esperar", "-")
 ~*w:: Gravador.Marcar("down", "w")
 ~*w up:: Gravador.Marcar("up", "w")
 ~*a:: Gravador.Marcar("down", "a")

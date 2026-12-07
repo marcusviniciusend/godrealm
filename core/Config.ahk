@@ -10,6 +10,15 @@
 
 class Config {
     static ArqUsuario := A_ScriptDir "\config\usuario.json"
+
+    ; opções gerais (não dependem do modo)
+    static GeralPadrao := Map(
+        "pausar_sem_foco", 1,      ; pausa se outro programa (que não o painel) ganhar o foco
+        "contagem_s", 3,           ; contagem regressiva ao dar Start
+        "limite_raids", 0,         ; 0 = até você parar
+        "painel_no_topo", 1,
+        "abrir_ajuda_ao_parar", 1,
+        "teclas", Map("start", "F1", "diag", "F2", "gravar", "F3", "ponto", "F4", "ajustar", "F5", "sair", "F12"))
     static Usuario := Map()
     static Modo := Map()
     static ModoId := ""
@@ -18,6 +27,42 @@ class Config {
         this.Usuario := this._Ler(this.ArqUsuario, Map("modo", "", "modos", Map()))
         if !this.Usuario.Has("modos")
             this.Usuario["modos"] := Map()
+        if !this.Usuario.Has("geral")
+            this.Usuario["geral"] := Map()
+    }
+
+    static Geral(chave) {
+        g := this.Usuario["geral"]
+        if chave = "teclas" {                      ; mescla teclas salvas com as padrão
+            t := Map()
+            for k, v in this.GeralPadrao["teclas"]
+                t[k] := v
+            for k, v in MapGet(g, "teclas", Map())
+                t[k] := v
+            return t
+        }
+        return g.Has(chave) ? g[chave] : MapGet(this.GeralPadrao, chave, "")
+    }
+
+    static DefinirGeral(chave, valor) {
+        this.Usuario["geral"][chave] := valor
+        this.SalvarUsuario()
+    }
+
+    static TodasGerais() {
+        r := Map()
+        for k in this.GeralPadrao
+            r[k] := this.Geral(k)
+        return r
+    }
+
+    ; opções que você mudou em relação ao padrão do modo (para o "Copiar info")
+    static OpcoesAlteradas() {
+        r := []
+        for k, v in MapGet(this.Usuario["modos"], this.ModoId, Map())
+            if JsonUi(v) != JsonUi(MapGet(this.Modo["opcoes"], k, ""))
+                r.Push(k "=" (v is Array ? "[" v.Length " itens]" : v))
+        return r
     }
 
     static CarregarModo(id) {

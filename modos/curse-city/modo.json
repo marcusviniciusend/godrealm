@@ -2,37 +2,288 @@
   "nome": "Curse City (Raid)",
   "descricao": "Raid de 4 fases: 3 fases com rota gravada + chefe. Roblox em 800x600.",
   "regioes": {
-    "titulo":   [0.36, 0.005, 0.28, 0.05],
-    "topo":     [0.25, 0.08, 0.50, 0.20],
-    "prompt":   [0.10, 0.45, 0.70, 0.20],
-    "centro":   [0.10, 0.12, 0.80, 0.76],
-    "carta_e":  [0.27, 0.33, 0.22, 0.38],
-    "carta_d":  [0.50, 0.33, 0.22, 0.38],
-    "dps":      [0.00, 0.25, 0.16, 0.32],
-    "botao_fase": [0.40, 0.185, 0.20, 0.06]
+    "titulo": [
+      0.36,
+      0.005,
+      0.28,
+      0.05
+    ],
+    "topo": [
+      0.25,
+      0.08,
+      0.5,
+      0.2
+    ],
+    "prompt": [
+      0.1,
+      0.45,
+      0.7,
+      0.2
+    ],
+    "centro": [
+      0.1,
+      0.12,
+      0.8,
+      0.76
+    ],
+    "carta_e": [
+      0.27,
+      0.33,
+      0.22,
+      0.38
+    ],
+    "carta_d": [
+      0.5,
+      0.33,
+      0.22,
+      0.38
+    ],
+    "dps": [
+      0.0,
+      0.25,
+      0.16,
+      0.32
+    ],
+    "botao_fase": [
+      0.4,
+      0.185,
+      0.2,
+      0.06
+    ]
   },
-  "escalas": { "centro": 1, "botao_fase": 4, "titulo": 3 },
+  "escalas": {
+    "centro": 1,
+    "botao_fase": 4,
+    "titulo": 3
+  },
   "detectores": {
-    "tela_compra":            { "regiao": "centro", "padrao": "", "err": [0.1, 0.1], "ocr": ["comprar robux", "robux e item", "metodo de pagamento", "r$"] },
-    "botao_fechar_compra":    { "regiao": "centro", "padrao": "", "err": [0.1, 0.1], "ocr": [], "clique": [0.745, 0.205] },
-    "menu_roblox":            { "regiao": "centro", "padrao": "", "err": [0.1, 0.1], "ocr": ["regenerar"] },
-    "confirmar_tentar":       { "regiao": "centro", "padrao": "", "err": [0.1, 0.1], "ocr": ["tentar a raid", "recomecara"] },
-    "botao_confirmar_tentar": { "regiao": "centro", "padrao": "", "err": [0.1, 0.1], "ocr": [], "clique": [0.548, 0.575] },
-    "escolha_carta":          { "regiao": "centro", "padrao": "", "err": [0.1, 0.1], "ocr": ["escolha uma carta"] },
-    "itens_obtidos":          { "regiao": "centro", "padrao": "", "err": [0.1, 0.1], "ocr": ["clique para continuar", "items obtained"], "clique": [0.5, 0.65] },
-    "botao_proxima_fase":     { "regiao": "botao_fase", "padrao": "", "err": [0.1, 0.1], "ocr": ["proxima", "xima f", "fase"], "clique": [0.5, 0.215] },
-    "prompt_comprar_chave":   { "regiao": "prompt", "padrao": "", "err": [0.1, 0.1], "ocr": ["comprar chave", "precisa de chave", "comprar"] },
-    "prompt_abrir":           { "regiao": "prompt", "padrao": "", "err": [0.1, 0.1], "ocr": ["abrir"] },
-    "raid_completa":          { "regiao": "topo",   "padrao": "", "err": [0.1, 0.1], "ocr": ["raid completed"] },
-    "painel_concluida":       { "regiao": "centro", "padrao": "", "err": [0.1, 0.1], "ocr": ["raid conclu"] },
-    "botao_tentar":           { "regiao": "topo",   "padrao": "", "err": [0.1, 0.1], "ocr": ["tentar de novo"], "clique": [0.485, 0.17] },
-    "botao_tentar_painel":    { "regiao": "centro", "padrao": "", "err": [0.1, 0.1], "ocr": [], "clique": [0.45, 0.71] },
-    "chefe_vivo":             { "regiao": "topo",   "padrao": "", "err": [0.1, 0.1], "ocr": ["curse king", "199k", "140k"] },
-    "titulo_chefe":           { "regiao": "titulo", "padrao": "", "err": [0.1, 0.1], "ocr": ["chefe"] },
-    "dps_zero":               { "regiao": "dps",    "padrao": "", "err": [0.1, 0.1], "ocr": [] }
+    "tela_compra": {
+      "regiao": "centro",
+      "padrao": "",
+      "err": [
+        0.1,
+        0.1
+      ],
+      "ocr": [
+        "comprar robux",
+        "robux e item",
+        "metodo de pagamento",
+        "r$"
+      ]
+    },
+    "botao_fechar_compra": {
+      "regiao": "centro",
+      "padrao": "",
+      "err": [
+        0.1,
+        0.1
+      ],
+      "ocr": [],
+      "clique": [
+        0.745,
+        0.205
+      ]
+    },
+    "menu_roblox": {
+      "regiao": "centro",
+      "padrao": "",
+      "err": [
+        0.1,
+        0.1
+      ],
+      "ocr": [
+        "regenerar"
+      ]
+    },
+    "confirmar_tentar": {
+      "regiao": "centro",
+      "padrao": "",
+      "err": [
+        0.1,
+        0.1
+      ],
+      "ocr": [
+        "tentar a raid",
+        "recomecara"
+      ]
+    },
+    "botao_confirmar_tentar": {
+      "regiao": "centro",
+      "padrao": "",
+      "err": [
+        0.1,
+        0.1
+      ],
+      "ocr": [],
+      "clique": [
+        0.548,
+        0.575
+      ]
+    },
+    "escolha_carta": {
+      "regiao": "centro",
+      "padrao": "",
+      "err": [
+        0.1,
+        0.1
+      ],
+      "ocr": [
+        "escolha uma carta"
+      ]
+    },
+    "itens_obtidos": {
+      "regiao": "centro",
+      "padrao": "",
+      "err": [
+        0.1,
+        0.1
+      ],
+      "ocr": [
+        "clique para continuar",
+        "items obtained"
+      ],
+      "clique": [
+        0.5,
+        0.65
+      ]
+    },
+    "botao_proxima_fase": {
+      "regiao": "botao_fase",
+      "padrao": "",
+      "err": [
+        0.1,
+        0.1
+      ],
+      "ocr": [
+        "proxima",
+        "xima f",
+        "fase"
+      ],
+      "clique": [
+        0.5,
+        0.215
+      ]
+    },
+    "prompt_comprar_chave": {
+      "regiao": "prompt",
+      "padrao": "",
+      "err": [
+        0.1,
+        0.1
+      ],
+      "ocr": [
+        "comprar chave",
+        "precisa de chave",
+        "comprar"
+      ]
+    },
+    "prompt_abrir": {
+      "regiao": "prompt",
+      "padrao": "",
+      "err": [
+        0.1,
+        0.1
+      ],
+      "ocr": [
+        "abrir"
+      ]
+    },
+    "raid_completa": {
+      "regiao": "topo",
+      "padrao": "",
+      "err": [
+        0.1,
+        0.1
+      ],
+      "ocr": [
+        "raid completed"
+      ]
+    },
+    "painel_concluida": {
+      "regiao": "centro",
+      "padrao": "",
+      "err": [
+        0.1,
+        0.1
+      ],
+      "ocr": [
+        "raid conclu"
+      ]
+    },
+    "botao_tentar": {
+      "regiao": "topo",
+      "padrao": "",
+      "err": [
+        0.1,
+        0.1
+      ],
+      "ocr": [
+        "tentar de novo"
+      ],
+      "clique": [
+        0.485,
+        0.17
+      ]
+    },
+    "botao_tentar_painel": {
+      "regiao": "centro",
+      "padrao": "",
+      "err": [
+        0.1,
+        0.1
+      ],
+      "ocr": [],
+      "clique": [
+        0.45,
+        0.71
+      ]
+    },
+    "chefe_vivo": {
+      "regiao": "topo",
+      "padrao": "",
+      "err": [
+        0.1,
+        0.1
+      ],
+      "ocr": [
+        "curse king",
+        "199k",
+        "140k"
+      ]
+    },
+    "titulo_chefe": {
+      "regiao": "titulo",
+      "padrao": "",
+      "err": [
+        0.1,
+        0.1
+      ],
+      "ocr": [
+        "chefe"
+      ]
+    },
+    "dps_zero": {
+      "regiao": "dps",
+      "padrao": "",
+      "err": [
+        0.1,
+        0.1
+      ],
+      "ocr": []
+    }
   },
   "opcoes": {
-    "cartas": ["sobrecarga", "furia elemental", "mata-gigantes", "conjuracao rapida", "feridas graves", "segundo folego", "triagem", "remendar", "segurar a linha"],
+    "cartas": [
+      "sobrecarga",
+      "furia elemental",
+      "mata-gigantes",
+      "conjuracao rapida",
+      "feridas graves",
+      "segundo folego",
+      "triagem",
+      "remendar",
+      "segurar a linha"
+    ],
     "tecla_lado": "d",
     "tecla_frente": "w",
     "passo_frente_ms": 250,
@@ -46,19 +297,120 @@
     "intervalo_ms": 400,
     "dps_inicio_timeout_s": 8,
     "dps_fim_timeout_s": 90,
-    "trava_seg": 30
+    "trava_seg": 30,
+    "baus": "comum",
+    "tecla_bau": "e",
+    "espera_extra_luta_s": 0
   },
   "opcoes_ui": [
-    { "chave": "cartas", "rotulo": "Prioridade de cartas", "tipo": "lista", "aba": "cartas", "dica": "Carta fora da lista: escolhe a que fala em causar dano; senão, a da esquerda." },
-    { "chave": "andar_chefe_ms", "rotulo": "Segurar W até o chefe (ms)", "tipo": "numero", "aba": "rotas", "passo": 100 },
-    { "chave": "tecla_lado", "rotulo": "Lado do baú comum", "tipo": "escolha", "aba": "config", "escolhas": [["d", "Direita (D)"], ["a", "Esquerda (A)"]] },
-    { "chave": "espera_baus_s", "rotulo": "Espera máx. pelos baús (s)", "tipo": "numero", "aba": "config" },
-    { "chave": "apos_bau_ms", "rotulo": "Reiniciar após abrir baú (ms)", "tipo": "numero", "aba": "config", "passo": 100 },
-    { "chave": "intervalo_ms", "rotulo": "Intervalo do ciclo (ms)", "tipo": "numero", "aba": "config", "passo": 50 },
-    { "chave": "trava_seg", "rotulo": "Considerar travado após (s)", "tipo": "numero", "aba": "config" },
-    { "chave": "passo_frente_ms", "rotulo": "Passo até os baús (ms)", "tipo": "numero", "aba": "rotas", "passo": 50 },
-    { "chave": "max_passos_frente", "rotulo": "Máx. de passos até os baús", "tipo": "numero", "aba": "rotas" },
-    { "chave": "dps_inicio_timeout_s", "rotulo": "Espera a luta começar (s)", "tipo": "numero", "aba": "rotas" },
-    { "chave": "dps_fim_timeout_s", "rotulo": "Espera máx. por luta (s)", "tipo": "numero", "aba": "rotas" }
+    {
+      "chave": "cartas",
+      "rotulo": "Prioridade de cartas",
+      "tipo": "lista",
+      "aba": "cartas",
+      "dica": "Carta fora da lista: escolhe a que fala em causar dano; senão, a da esquerda."
+    },
+    {
+      "chave": "andar_chefe_ms",
+      "rotulo": "Segurar W até o chefe (ms)",
+      "tipo": "numero",
+      "aba": "rotas",
+      "passo": 100
+    },
+    {
+      "chave": "baus",
+      "rotulo": "Baús",
+      "tipo": "escolha",
+      "aba": "config",
+      "escolhas": [
+        [
+          "comum",
+          "Só o comum (sem chave)"
+        ],
+        [
+          "ambos",
+          "Os dois (precisa de chave)"
+        ]
+      ]
+    },
+    {
+      "chave": "tecla_bau",
+      "rotulo": "Tecla de abrir baú",
+      "tipo": "texto",
+      "aba": "config"
+    },
+    {
+      "chave": "tecla_lado",
+      "rotulo": "Lado do baú comum",
+      "tipo": "escolha",
+      "aba": "config",
+      "escolhas": [
+        [
+          "d",
+          "Direita (D)"
+        ],
+        [
+          "a",
+          "Esquerda (A)"
+        ]
+      ]
+    },
+    {
+      "chave": "espera_baus_s",
+      "rotulo": "Espera máx. pelos baús (s)",
+      "tipo": "numero",
+      "aba": "config"
+    },
+    {
+      "chave": "apos_bau_ms",
+      "rotulo": "Reiniciar após abrir baú (ms)",
+      "tipo": "numero",
+      "aba": "config",
+      "passo": 100
+    },
+    {
+      "chave": "intervalo_ms",
+      "rotulo": "Intervalo do ciclo (ms)",
+      "tipo": "numero",
+      "aba": "config",
+      "passo": 50
+    },
+    {
+      "chave": "trava_seg",
+      "rotulo": "Considerar travado após (s)",
+      "tipo": "numero",
+      "aba": "config"
+    },
+    {
+      "chave": "passo_frente_ms",
+      "rotulo": "Passo até os baús (ms)",
+      "tipo": "numero",
+      "aba": "rotas",
+      "passo": 50
+    },
+    {
+      "chave": "max_passos_frente",
+      "rotulo": "Máx. de passos até os baús",
+      "tipo": "numero",
+      "aba": "rotas"
+    },
+    {
+      "chave": "dps_inicio_timeout_s",
+      "rotulo": "Espera a luta começar (s)",
+      "tipo": "numero",
+      "aba": "rotas"
+    },
+    {
+      "chave": "dps_fim_timeout_s",
+      "rotulo": "Espera máx. por luta (s)",
+      "tipo": "numero",
+      "aba": "rotas"
+    },
+    {
+      "chave": "espera_extra_luta_s",
+      "rotulo": "Segundos extras após cada luta",
+      "tipo": "numero",
+      "aba": "rotas"
+    }
   ]
 }

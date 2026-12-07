@@ -25,6 +25,8 @@ O GodRealm detecta em que tela do jogo você está (fase, escolha de carta, baú
 | F5 | Ajustar o Roblox (800x600) |
 | F12 | Sair |
 
+Todas as teclas podem ser trocadas em **Opções → Teclas**. Isso é útil em notebooks onde as teclas F precisam de Fn.
+
 ## Painel
 
 - **Main:** sessão (raids, raids/hora, baús, compras barradas, travamentos), tela atual e log.
@@ -32,6 +34,9 @@ O GodRealm detecta em que tela do jogo você está (fase, escolha de carta, baú
 - **Opções:** opções do modo, como a prioridade de cartas e os tempos. Ficam salvas em `config\usuario.json`.
 - **Visão:** captura padrões do FindText e testa cada detector.
 - **Diag:** o que cada detector e cada região estão lendo.
+- **Ajuda:** checklist da primeira execução (com verificação automática), sintomas → soluções com correções de 1 clique, a última execução e o botão **Copiar info**, que gera um texto pronto pra pedir ajuda.
+
+**Segurança:** se outro programa virar a janela ativa, o macro pausa, pra nunca apertar teclas fora do jogo. O Start pelo painel tem contagem regressiva. Dá pra limitar o número de raids.
 
 ## Estrutura
 
